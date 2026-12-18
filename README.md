@@ -34,14 +34,25 @@ Die Überschriften auf Ebene 2 steuern die Bereiche:
 
 Aufgaben mit `- [ ]` werden in der Oberfläche zu abhakbaren Checkboxen. Neue Aufgaben und Absätze erscheinen automatisch. Weitere `##`-Überschriften werden zusätzlich im Überblick angezeigt.
 
+## Was die App kann (Version 1.2.0)
+
+- **Was hilft mir?** wertet die letzten 30 Tage aus: Auslöser-Tags, was geholfen hat, Wochentage und Tageszeiten im Vergleich zum Durchschnitt. Das ist nur eine Beobachtung, keine Diagnose.
+- **Lokale Erinnerungen** für Tages-Check und Drang-Übung mit wählbarer Uhrzeit. In der Android-App erscheinen sie als lokale Benachrichtigung; im Browser nur, solange AUSWEG geöffnet ist.
+- **Schnellzugriff „Drang jetzt“** (nur Android-App): Hältst du das App-Symbol auf dem Startbildschirm gedrückt, startet „Drang jetzt“ die Sofort-Hilfe und den 90-Sekunden-Timer.
+- **Wochen-Check** wird beim Öffnen aus den Tages-Checks der letzten sieben Tage vorbefüllt. Du kannst den Text prüfen und frei ändern; leerst du die Felder, bleiben sie leer.
+- **App-Sperre** (nur Android-App): Fingerabdruck oder Geräte-PIN beim Start und nach 15 Sekunden im Hintergrund. Die Sperre schützt den Zugang, verschlüsselt aber nicht deine Einträge.
+- **In-App-Update** (Android-App): Die App lädt eine neue APK auf Wunsch herunter und öffnet den Android-Installationsdialog.
+
 ## Was wo gespeichert wird
 
-- Abgehakte Aufgaben, dein Werte-Anker, Wenn-Dann-Pläne, dein persönlicher Notfallplan, Tages-Check-ins mit Auslöser-Tags, Drang-Einträge, Drang-Protokoll, Erfolgsliste („Was hat sich verbessert?“), Wochen-Checks, Rückfall-Checks und die Erinnerungszeit bleiben ausschließlich lokal in deinem Browser (`localStorage`).
+- Abgehakte Aufgaben, dein Werte-Anker, Wenn-Dann-Pläne, dein persönlicher Notfallplan, Tages-Check-ins mit Auslöser-Tags, Drang-Einträge, Drang-Protokoll, Erfolgsliste („Was hat sich verbessert?“), Wochen-Checks, Rückfall-Checks, Erinnerungszeiten und lokale Erinnerungseinstellungen bleiben ausschließlich lokal auf deinem Gerät (`localStorage`).
 - Es gibt kein Backend, keine Anmeldung, keine Werbung und kein Tracking. Persönliche Eingaben werden nicht übertragen.
 - **Ausnahme Update-Hinweis:** Wird die App über GitHub gebaut (GitHub Pages oder Android-Release), fragt sie höchstens einmal täglich die öffentliche Release-Liste auf `api.github.com` ab, um auf eine neue Version hinzuweisen. Dabei werden keine persönlichen Daten gesendet. In der lokalen Entwicklung (`npm start`) ist diese Abfrage ausgeschaltet. Tippst du in der Android-App auf **„Jetzt aktualisieren“**, lädt die App die neue APK direkt von `github.com` herunter und öffnet den Android-Installationsdialog. Dafür braucht AUSWEG einmalig die Android-Freigabe **„Unbekannte Apps installieren“**; die App öffnet dafür die passende Android-Einstellung.
 - Entwürfe in den Feldern von Tages-Check und Wochen-Check werden automatisch lokal gesichert und nach dem erneuten Öffnen wiederhergestellt. Mit dem Speichern-Button landen sie im Verlauf.
 - Die Auswahl im Bereich **Aussehen** (Hell/Dunkel/System, Farbwelt, Schriftart, Lesegröße, Kontrast, Bewegung, ruhige Optik und Timer-Signal) bleibt ebenfalls lokal gespeichert. Das Timer-Signal (leiser Ton und Vibration) ist standardmäßig aus; bei „Ruhige Optik“ wird nicht vibriert.
-- Die **Sanfte Erinnerung** erzeugt nur eine Kalenderdatei (`.ics`) auf deinem Gerät. Die App sendet keine Benachrichtigungen und keine Daten.
+- Die **Sanfte Erinnerung** erzeugt eine Kalenderdatei (`.ics`) auf deinem Gerät. Die **lokalen Erinnerungen** werden nur auf dem Gerät geplant: In der Android-App als lokale Benachrichtigung (dafür fragt Android einmalig nach der Benachrichtigungs-Erlaubnis), im Browser nur bei geöffneter Seite und mit Browser-Erlaubnis. Es gibt keinen Server, der Nachrichten sendet.
+- Die **App-Sperre** (Fingerabdruck oder Geräte-PIN) ist nur in der Android-App verfügbar und wird nicht in Sicherungen übertragen. Sie schützt den Zugang zur App, verschlüsselt aber nicht die lokal gespeicherten Einträge.
+- Der **Schnellzugriff „Drang jetzt“** ist eine statische Verknüpfung der Android-App und sendet keine Daten.
 - **Sicherung:** Unter **Werkzeuge → Deine Daten** kannst du alle lokalen Daten als JSON-Datei herunterladen. **„Sicherung zusammenführen“** ergänzt fehlende Einträge, **„Sicherung ersetzen“** überschreibt alle lokalen Daten nach einer Rückfrage. Die Sicherung enthält sensible Angaben – bewahre sie sicher auf.
 - Die Daten hängen an diesem Browser und an der Adresse `http://127.0.0.1:4173`. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse hat eigene Daten. Auch die Android-App hat einen eigenen Speicher; nutze die Sicherung, um Daten zwischen Browser und App zu übertragen.
 - Die Android-App speichert lokal in ihrem App-Speicher. Android-Cloud-Backups sind für die App ausgeschaltet. Beim Deinstallieren oder Löschen der App-Daten gehen die Einträge verloren – exportiere vorher eine Sicherung.
@@ -86,12 +97,12 @@ Die APK ist mit dem Projekt-Schlüssel `android/app/ausweg-release.keystore` sig
 
 ### 4. Neue Version veröffentlichen
 
-1. Version in `package.json` erhöhen (z. B. `1.0.1`) und committen.
+1. Version in `package.json` und `app.js` (`APP_VERSION`) erhöhen und committen.
 2. Tag setzen und pushen:
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionCode`/`versionName` aus dem Tag, baut die APK und legt das Release mit `RELEASE_NOTES.md` an. Der Update-Hinweis in der App zeigt die neue Version an: Im Browser lädt die Seite neu. In der Android-App lädt **„Jetzt aktualisieren“** die neue APK herunter und öffnet den Android-Installationsdialog. Beim ersten Mal musst du Android erlauben, Apps aus AUSWEG zu installieren; danach genügt das Bestätigen im Android-Dialog. Die lokalen Daten bleiben bei einer Aktualisierung erhalten.
@@ -128,7 +139,7 @@ Nützliche Umgebungsvariablen für `npm run build:web`:
 - `capacitor.config.json`, `android/` – Capacitor-Projekt für die Android-App
 - `.github/workflows/pages.yml` – Web-App auf GitHub Pages veröffentlichen
 - `.github/workflows/android-release.yml` – APK bauen und als Release veröffentlichen
-- `RELEASE_NOTES.md` – Texte für das erste Release
+- `RELEASE_NOTES.md` – Texte für das aktuelle Release
 - `LICENSE` – MIT-Lizenz
 
 ## Hinweis

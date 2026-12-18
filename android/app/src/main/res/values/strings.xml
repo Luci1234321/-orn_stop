@@ -4,4 +4,6 @@
     <string name="title_activity_main">AUSWEG</string>
     <string name="package_name">de.ausweg.app</string>
     <string name="custom_url_scheme">de.ausweg.app</string>
+    <string name="shortcut_urge_short">Drang jetzt</string>
+    <string name="shortcut_urge_long">Drang-Timer starten</string>
 </resources>

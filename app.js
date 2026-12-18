@@ -19,6 +19,7 @@ const STORAGE_KEYS = {
   emergency: 'ausweg.emergency.v1',
   relapse: 'ausweg.relapse.v1',
   reminder: 'ausweg.reminder.v1',
+  reminders: 'ausweg.reminders.v1',
   urges: 'ausweg.urges.v1',
   milestone: 'ausweg.milestone.v1',
   wins: 'ausweg.wins.v1',
@@ -51,7 +52,7 @@ const WIN_TAGS = [
   { id: 'confidence', label: 'Selbstvertrauen' },
 ];
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.2.0';
 const UPDATE_REPO = '';
 
 const IFTHEN_EXAMPLES = [
@@ -115,6 +116,11 @@ const SECTION_RESOLVERS = [
 const URGE_TOTAL_SECONDS = 90;
 const RING_CIRCUMFERENCE = 590.62;
 const SIDEBAR_RING_CIRCUMFERENCE = 113.1;
+const LOCAL_REMINDER_IDS = { daily: 4101, urge: 4102 };
+const LOCAL_REMINDER_FIRED_KEY = 'ausweg.remindersFired.v1';
+const WEEKLY_AUTO_KEY = 'ausweg.weeklyAuto.v1';
+const LOCK_KEY = 'ausweg.lock.v1';
+const WEEKDAYS_DE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
 const state = {
   appearance: normalizeAppearance(loadJSON(STORAGE_KEYS.appearance, null)),
@@ -128,6 +134,7 @@ const state = {
   emergency: normalizeEmergency(loadJSON(STORAGE_KEYS.emergency, null)),
   relapses: normalizeRelapses(loadJSON(STORAGE_KEYS.relapse, null)),
   reminder: normalizeReminder(loadJSON(STORAGE_KEYS.reminder, null)),
+  reminders: normalizeReminders(loadJSON(STORAGE_KEYS.reminders, null)),
   urges: normalizeUrges(loadJSON(STORAGE_KEYS.urges, null)),
   milestone: normalizeMilestone(loadJSON(STORAGE_KEYS.milestone, null)),
   wins: normalizeWins(loadJSON(STORAGE_KEYS.wins, null)),
@@ -154,6 +161,11 @@ let updateBannerUrl = '';
 let updateBannerKey = '';
 let updateBannerApkUrl = '';
 let updateBannerBusy = false;
+let webReminderInterval = null;
+let appLocked = false;
+let lockBusy = false;
+let lockHiddenAt = 0;
+let lockEnabled = false;
 
 /* --------------------------------------------------------------------------
    Helfer
@@ -293,6 +305,17 @@ function normalizeRelapses(value) {
 function normalizeReminder(value) {
   const time = String((value && value.time) || '');
   return { time: /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : '20:00' };
+}
+
+function normalizeReminders(value) {
+  const source = value && typeof value === 'object' ? value : {};
+  const validTime = (time, fallback) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time || '')) ? String(time) : fallback);
+  return {
+    dailyEnabled: Boolean(source.dailyEnabled),
+    dailyTime: validTime(source.dailyTime, '20:00'),
+    urgeEnabled: Boolean(source.urgeEnabled),
+    urgeTime: validTime(source.urgeTime, '18:00'),
+  };
 }
 
 function normalizeMilestone(value) {
@@ -1895,6 +1918,277 @@ function renderDailyTrend() {
   container.appendChild(hint);
 }
 
+function getRecentUrges(days = 30) {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  const cutoff = localDateISO(start);
+  const today = todayISO();
+  return state.urges.filter((entry) => {
+    const date = String(entry.time || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= cutoff && date <= today;
+  });
+}
+
+function splitHelpNotes(text) {
+  return String(text || '')
+    .split(/[,;.\n•·|/+]+|\s+und\s+|\s+&\s+/i)
+    .map((part) => part.replace(/\s+/g, ' ').trim())
+    .map((part) => part.replace(/^[-–—]\s*/, ''))
+    .filter((part) => part.length >= 3 && part.length <= 60);
+}
+
+function capitalizePhrase(text) {
+  const clean = String(text || '').trim();
+  return clean ? `${clean.charAt(0).toUpperCase()}${clean.slice(1)}` : clean;
+}
+
+function buildHelpAnalysis() {
+  const daily = getRecentDailyEntries(30);
+  const urges = getRecentUrges(30);
+  const total = daily.length + urges.length;
+  if (total === 0) return null;
+
+  const dailyAvg = daily.length ? daily.reduce((sum, entry) => sum + entry.urge, 0) / daily.length : 0;
+  const allStrengths = [...daily.map((entry) => entry.urge), ...urges.map((entry) => entry.strength)];
+  const combinedAvg = allStrengths.reduce((sum, value) => sum + value, 0) / Math.max(1, allStrengths.length);
+
+  const triggers = TRIGGER_TAGS
+    .map((tag) => {
+      const matched = daily.filter((entry) => entry.triggers.includes(tag.id));
+      const avg = matched.length ? matched.reduce((sum, entry) => sum + entry.urge, 0) / matched.length : 0;
+      return { label: tag.label, count: matched.length, avg };
+    })
+    .filter((tag) => tag.count > 0)
+    .sort((a, b) => b.avg - a.avg || b.count - a.count)
+    .slice(0, 4);
+
+  const helpedMap = new Map();
+  const addHelped = (text, strength) => {
+    const seen = new Set();
+    splitHelpNotes(text).forEach((part) => {
+      const key = part.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      const record = helpedMap.get(key) || { phrase: capitalizePhrase(part), count: 0, sum: 0 };
+      record.count += 1;
+      record.sum += strength;
+      helpedMap.set(key, record);
+    });
+  };
+  daily.forEach((entry) => addHelped(entry.helped, entry.urge));
+  urges.forEach((entry) => addHelped(entry.helped, entry.strength));
+  const helped = Array.from(helpedMap.values())
+    .map((record) => ({ label: record.phrase, count: record.count, avg: record.sum / record.count }))
+    .sort((a, b) => b.count - a.count || a.avg - b.avg)
+    .slice(0, 4);
+
+  const weekdayMap = new Map();
+  daily.forEach((entry) => {
+    const date = new Date(`${entry.date}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return;
+    const label = WEEKDAYS_DE[date.getDay()];
+    const record = weekdayMap.get(label) || { label, count: 0, sum: 0 };
+    record.count += 1;
+    record.sum += entry.urge;
+    weekdayMap.set(label, record);
+  });
+  const weekdays = Array.from(weekdayMap.values())
+    .filter((record) => record.count >= 2)
+    .map((record) => ({ label: record.label, count: record.count, avg: record.sum / record.count }))
+    .sort((a, b) => b.avg - a.avg)
+    .slice(0, 2);
+
+  const buckets = [
+    { label: 'Nacht (22–5 Uhr)', test: (hour) => hour >= 22 || hour < 5 },
+    { label: 'Morgen (5–11 Uhr)', test: (hour) => hour >= 5 && hour < 11 },
+    { label: 'Tag (11–17 Uhr)', test: (hour) => hour >= 11 && hour < 17 },
+    { label: 'Abend (17–22 Uhr)', test: (hour) => hour >= 17 && hour < 22 },
+  ];
+  const urgesWithTime = urges.filter((entry) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(entry.time));
+  const timeBuckets = buckets
+    .map((bucket) => {
+      const matched = urgesWithTime.filter((entry) => bucket.test(Number(entry.time.slice(11, 13))));
+      const avg = matched.length ? matched.reduce((sum, entry) => sum + entry.strength, 0) / matched.length : 0;
+      return { label: bucket.label, count: matched.length, avg };
+    })
+    .filter((bucket) => bucket.count >= 2)
+    .sort((a, b) => b.avg - a.avg)
+    .slice(0, 2);
+
+  return {
+    dailyCount: daily.length,
+    urgeCount: urges.length,
+    total,
+    dailyAvg,
+    combinedAvg,
+    triggers,
+    helped,
+    weekdays,
+    timeBuckets,
+  };
+}
+
+function createHelpAnalysisBlock(title, subtitle, rows, emptyText) {
+  const block = document.createElement('section');
+  block.className = 'help-analysis-block';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const sub = document.createElement('p');
+  sub.className = 'help-analysis-sub';
+  sub.textContent = subtitle;
+  block.append(heading, sub);
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'help-analysis-empty-row';
+    empty.textContent = emptyText;
+    block.appendChild(empty);
+    return block;
+  }
+  const list = document.createElement('div');
+  list.className = 'help-analysis-list';
+  rows.forEach((row) => {
+    const item = document.createElement('div');
+    item.className = 'help-analysis-row';
+    const label = document.createElement('span');
+    label.className = 'help-analysis-label';
+    label.textContent = row.label;
+    const meta = document.createElement('span');
+    meta.className = 'help-analysis-meta';
+    meta.textContent = row.meta;
+    item.append(label, meta);
+    if (row.tag) {
+      const tag = document.createElement('span');
+      tag.className = `help-analysis-tag${row.tone === 'low' ? ' is-low' : ''}`;
+      tag.textContent = row.tag;
+      item.appendChild(tag);
+    }
+    list.appendChild(item);
+  });
+  block.appendChild(list);
+  return block;
+}
+
+function renderHelpAnalysis() {
+  const container = $('#helpAnalysisBody');
+  if (!container) return;
+  container.innerHTML = '';
+  const analysis = buildHelpAnalysis();
+
+  if (!analysis || analysis.total < 3) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'help-analysis-empty';
+    const count = analysis ? analysis.total : 0;
+    paragraph.textContent = count > 0
+      ? `Bisher ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} in den letzten 30 Tagen. Ab 3 Einträgen erscheint hier eine Auswertung.`
+      : 'Noch keine Einträge in den letzten 30 Tagen. Ab 3 Tages-Checks oder Drang-Einträgen erscheint hier eine Auswertung.';
+    container.appendChild(paragraph);
+    return;
+  }
+
+  const chips = document.createElement('div');
+  chips.className = 'insight-chips';
+  [
+    ['Tages-Checks', String(analysis.dailyCount)],
+    ['Drang-Einträge', String(analysis.urgeCount)],
+    ['Drang Ø', `${formatDecimal(analysis.combinedAvg)}/10`],
+  ].forEach(([label, value]) => {
+    const chip = document.createElement('span');
+    chip.className = 'insight-chip';
+    const strong = document.createElement('strong');
+    strong.textContent = `${label} ${value}`;
+    chip.appendChild(strong);
+    chips.appendChild(chip);
+  });
+  container.appendChild(chips);
+
+  const grid = document.createElement('div');
+  grid.className = 'help-analysis-grid';
+
+  const triggerRows = analysis.triggers.map((tag) => ({
+    label: capitalizePhrase(tag.label),
+    meta: `${tag.count}× · Ø Drang ${formatDecimal(tag.avg)}/10`,
+    tag: tag.count >= 2 && tag.avg >= analysis.dailyAvg + 0.5 ? 'über deinem Schnitt' : '',
+    tone: 'high',
+  }));
+  grid.appendChild(createHelpAnalysisBlock(
+    'Auslöser',
+    `Durchschnitt Drang ${formatDecimal(analysis.dailyAvg)}/10 an Tagen mit Tag.`,
+    triggerRows,
+    'Noch keine Auslöser-Tags in den letzten 30 Tagen.',
+  ));
+
+  const helpedRows = analysis.helped.map((item) => ({
+    label: item.label,
+    meta: `${item.count}× · Ø Drang ${formatDecimal(item.avg)}/10`,
+    tag: item.count >= 2 && item.avg <= analysis.combinedAvg - 0.5 ? 'unter deinem Schnitt' : '',
+    tone: 'low',
+  }));
+  grid.appendChild(createHelpAnalysisBlock(
+    'Was geholfen hat',
+    `Durchschnitt Drang ${formatDecimal(analysis.combinedAvg)}/10 über alle Einträge.`,
+    helpedRows,
+    'Trage im Tages-Check oder Drang-Eintrag ein, was geholfen hat.',
+  ));
+
+  const timeRows = [
+    ...analysis.weekdays.map((item) => ({
+      label: `Wochentag: ${item.label}`,
+      meta: `Ø Drang ${formatDecimal(item.avg)}/10 · ${item.count} Tages-Checks`,
+      tag: '',
+    })),
+    ...analysis.timeBuckets.map((item) => ({
+      label: `Tageszeit: ${item.label}`,
+      meta: `Ø Drang ${formatDecimal(item.avg)}/10 · ${item.count} Drang-Einträge`,
+      tag: '',
+    })),
+  ];
+  grid.appendChild(createHelpAnalysisBlock(
+    'Wann der Drang stark ist',
+    'Nur Gruppen mit mindestens 2 Einträgen.',
+    timeRows,
+    'Noch zu wenige Einträge für ein Muster nach Wochentag oder Tageszeit.',
+  ));
+
+  container.appendChild(grid);
+  const hint = document.createElement('p');
+  hint.className = 'daily-insights-hint';
+  hint.textContent = 'Nur eine Beobachtung aus deinen Einträgen – keine Diagnose und kein Beweis.';
+  container.appendChild(hint);
+}
+
+function getWeeklyAutoMarker() {
+  const marker = loadJSON(WEEKLY_AUTO_KEY, null);
+  return marker && typeof marker === 'object' ? marker : null;
+}
+
+function maybeAutoPrefillWeekly() {
+  const summary = buildDailySummary();
+  if (!summary) return;
+  const fields = ['weeklyGood', 'weeklyHard', 'weeklyChange'].map((id) => document.getElementById(id));
+  if (fields.some((field) => !field)) return;
+  const note = $('#weeklyPrefillNote');
+  const marker = getWeeklyAutoMarker();
+  const signature = `${todayISO()}:${summary.count}:${summary.entries[0]?.date || ''}`;
+  const hasContent = fields.some((field) => field.value.trim());
+  if (hasContent) {
+    if (note && marker && marker.signature === signature) note.hidden = false;
+    return;
+  }
+  if (marker && marker.signature === signature) return;
+  const texts = buildWeeklyInsightTexts(summary);
+  fields[0].value = texts.good;
+  fields[1].value = texts.hard;
+  fields[2].value = texts.change;
+  saveWeeklyDraftFromForm();
+  try {
+    localStorage.setItem(WEEKLY_AUTO_KEY, JSON.stringify({ signature, date: todayISO() }));
+  } catch {
+    /* ignorieren */
+  }
+  if (note) note.hidden = false;
+}
+
 function applyDailyInsightsToWeekly() {
   const summary = buildDailySummary();
   if (!summary) {
@@ -1920,6 +2214,8 @@ function applyDailyInsightsToWeekly() {
     }
   });
   saveWeeklyDraftFromForm();
+  const prefNote = $('#weeklyPrefillNote');
+  if (prefNote) prefNote.hidden = false;
   $('#weeklyGood')?.focus({ preventScroll: true });
   showToast(appended ? 'Erkenntnisse an deine Wochen-Check-Felder angehängt.' : 'Erkenntnisse in den Wochen-Check übernommen.');
 }
@@ -2066,6 +2362,7 @@ function initDaily() {
     renderDailyInsights();
     renderDailyTrend();
     renderWeeklyInsights();
+    renderHelpAnalysis();
     updateTodayFocus();
     showToast(existing ? 'Tages-Check für heute aktualisiert.' : 'Tages-Check gespeichert. Lücken sind okay.');
   });
@@ -2206,6 +2503,7 @@ function initWeekly() {
   renderReviewHistory();
   renderWeeklyInsights();
   restoreWeeklyDraft();
+  maybeAutoPrefillWeekly();
   initWeeklyNextStep();
   form.addEventListener('input', saveWeeklyDraftFromForm);
 
@@ -2234,6 +2532,8 @@ function initWeekly() {
     renderReviewHistory();
     form.reset();
     removeKey(STORAGE_KEYS.weeklyDraft);
+    const prefNote = $('#weeklyPrefillNote');
+    if (prefNote) prefNote.hidden = true;
     showWeeklyNextStep(entry);
     showToast('Wochen-Check gespeichert.');
   });
@@ -2468,6 +2768,7 @@ function initUrgeLog() {
     state.urges = normalizeUrges([entry, ...state.urges]);
     saveJSON(STORAGE_KEYS.urges, state.urges);
     renderUrgeLogHistory();
+    renderHelpAnalysis();
     form.reset();
     if (timeInput) timeInput.value = nowLocalDateTimeValue();
     if (strength) strength.value = '5';
@@ -2676,6 +2977,17 @@ function applyBackupMerge(rawData) {
     state.wins = normalizeWins(mergeByKey(state.wins, normalizeWins(rawData[STORAGE_KEYS.wins]), (item) => item.id));
     saveJSON(STORAGE_KEYS.wins, state.wins);
   }
+  if (has(STORAGE_KEYS.reminder)) {
+    state.reminder = normalizeReminder(rawData[STORAGE_KEYS.reminder]);
+    saveJSON(STORAGE_KEYS.reminder, state.reminder);
+    updateReminderPreview();
+    const reminderInput = $('#reminderTime');
+    if (reminderInput) reminderInput.value = state.reminder.time;
+  }
+  if (has(STORAGE_KEYS.reminders)) {
+    state.reminders = normalizeReminders(rawData[STORAGE_KEYS.reminders]);
+    saveJSON(STORAGE_KEYS.reminders, state.reminders);
+  }
 
   if (has(STORAGE_KEYS.plan) && typeof rawData[STORAGE_KEYS.plan] === 'string' && rawData[STORAGE_KEYS.plan].trim()) {
     let existingPlan = '';
@@ -2689,10 +3001,13 @@ function applyBackupMerge(rawData) {
 }
 
 function applyBackupReplace(rawData) {
+  let lockValue = null;
   try {
+    lockValue = localStorage.getItem(LOCK_KEY);
     Object.keys(localStorage)
       .filter((key) => key.startsWith('ausweg.'))
       .forEach((key) => localStorage.removeItem(key));
+    if (lockValue !== null) localStorage.setItem(LOCK_KEY, lockValue);
   } catch {
     /* ignorieren */
   }
@@ -2861,6 +3176,393 @@ function initReminder() {
     downloadFile(buildReminderCalendar(state.reminder.time), 'ausweg-erinnerung.ics', 'text/calendar;charset=utf-8');
     showToast('Kalender-Erinnerung heruntergeladen.');
   });
+}
+
+/* --------------------------------------------------------------------------
+   Lokale Benachrichtigungen
+   -------------------------------------------------------------------------- */
+
+function getNativeLocalNotifications() {
+  try {
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    return plugin && typeof plugin.schedule === 'function' ? plugin : null;
+  } catch {
+    return null;
+  }
+}
+
+function getReminderFiredMap() {
+  const value = loadJSON(LOCAL_REMINDER_FIRED_KEY, null);
+  return value && typeof value === 'object' ? value : {};
+}
+
+function buildNativeReminderNotifications() {
+  const list = [];
+  if (state.reminders.dailyEnabled) {
+    const [hour, minute] = state.reminders.dailyTime.split(':').map(Number);
+    list.push({
+      id: LOCAL_REMINDER_IDS.daily,
+      title: 'AUSWEG · Tages-Check',
+      body: 'Kurz innehalten: Wie war der Tag? Was hat geholfen?',
+      smallIcon: 'ic_stat_ausweg',
+      schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true },
+      isExactNotification: false,
+    });
+  }
+  if (state.reminders.urgeEnabled) {
+    const [hour, minute] = state.reminders.urgeTime.split(':').map(Number);
+    list.push({
+      id: LOCAL_REMINDER_IDS.urge,
+      title: 'AUSWEG · Drang-Übung',
+      body: 'Ein kurzer Moment für dich: 90 Sekunden atmen und den Drang beobachten.',
+      smallIcon: 'ic_stat_ausweg',
+      schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true },
+      isExactNotification: false,
+    });
+  }
+  return list;
+}
+
+function startWebReminderWatcher() {
+  if (webReminderInterval) return;
+  const check = () => {
+    if (typeof Notification !== 'function' || Notification.permission !== 'granted') return;
+    if (!state.reminders.dailyEnabled && !state.reminders.urgeEnabled) return;
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const today = todayISO();
+    const fired = getReminderFiredMap();
+    let changed = false;
+    const notify = (key, title, body) => {
+      if (fired[key] === today) return;
+      try {
+        new Notification(title, { body, icon: './icons/icon-192.png', tag: `ausweg-${key}` });
+        fired[key] = today;
+        changed = true;
+      } catch {
+        /* Benachrichtigung ist optional. */
+      }
+    };
+    if (state.reminders.dailyEnabled && state.reminders.dailyTime === time) {
+      notify('daily', 'AUSWEG · Tages-Check', 'Kurz innehalten: Wie war der Tag? Was hat geholfen?');
+    }
+    if (state.reminders.urgeEnabled && state.reminders.urgeTime === time) {
+      notify('urge', 'AUSWEG · Drang-Übung', 'Ein kurzer Moment für dich: 90 Sekunden atmen und den Drang beobachten.');
+    }
+    if (changed) saveJSON(LOCAL_REMINDER_FIRED_KEY, fired);
+  };
+  check();
+  webReminderInterval = window.setInterval(check, 20000);
+}
+
+async function applyLocalReminders({ silent = false } = {}) {
+  const enabledAny = state.reminders.dailyEnabled || state.reminders.urgeEnabled;
+  const note = $('#localReminderNote');
+
+  if (isNativePlatform()) {
+    const plugin = getNativeLocalNotifications();
+    if (!plugin) {
+      if (note) note.textContent = 'Benachrichtigungen sind in dieser App-Version nicht verfügbar.';
+      if (!silent) showToast('Benachrichtigungen sind nicht verfügbar.');
+      return { ok: false };
+    }
+    try {
+      let granted = false;
+      if (silent) {
+        const permissions = typeof plugin.checkPermissions === 'function' ? await plugin.checkPermissions() : null;
+        granted = permissions && permissions.display === 'granted';
+      } else {
+        const permissions = typeof plugin.requestPermissions === 'function' ? await plugin.requestPermissions() : null;
+        granted = permissions && permissions.display === 'granted';
+      }
+      if (enabledAny && !granted) {
+        if (note) {
+          note.textContent = silent
+            ? 'Benachrichtigungen sind nicht erlaubt. Aktiviere sie in den Android-Einstellungen für AUSWEG.'
+            : 'Benachrichtigungen sind nicht erlaubt. Erlaube sie in den Android-Einstellungen und tippe erneut auf „Erinnerungen übernehmen“.';
+        }
+        if (!silent) showToast('Benachrichtigungen sind nicht erlaubt.');
+        return { ok: false, permission: false };
+      }
+      if (typeof plugin.cancel === 'function') {
+        await plugin.cancel({
+          notifications: [{ id: LOCAL_REMINDER_IDS.daily }, { id: LOCAL_REMINDER_IDS.urge }],
+        }).catch(() => {});
+      }
+      if (enabledAny) {
+        await plugin.schedule({ notifications: buildNativeReminderNotifications() });
+      }
+      if (note) {
+        note.textContent = enabledAny
+          ? 'Erinnerungen sind auf diesem Gerät geplant. Du kannst sie jederzeit ändern oder ausschalten.'
+          : 'Lokale Erinnerungen sind ausgeschaltet.';
+      }
+      return { ok: true };
+    } catch (error) {
+      if (note) note.textContent = 'Erinnerungen konnten nicht geplant werden. Bitte versuche es erneut.';
+      if (!silent) showToast('Erinnerungen konnten nicht geplant werden.');
+      return { ok: false };
+    }
+  }
+
+  const webDefault = 'Im Browser erscheinen Erinnerungen nur, solange AUSWEG geöffnet ist. Auf Android zuverlässig als lokale Benachrichtigung.';
+  if (!enabledAny) {
+    if (note) note.textContent = webDefault;
+    return { ok: true };
+  }
+  if (typeof Notification !== 'function') {
+    if (note) note.textContent = 'Dein Browser unterstützt keine Benachrichtigungen. Nutze die Kalender-Erinnerung.';
+    if (!silent) showToast('Benachrichtigungen werden von diesem Browser nicht unterstützt.');
+    return { ok: false };
+  }
+  if (!silent && Notification.permission !== 'granted') {
+    let permission = 'denied';
+    try {
+      permission = await Notification.requestPermission();
+    } catch {
+      permission = 'denied';
+    }
+    if (permission !== 'granted') {
+      if (note) note.textContent = 'Benachrichtigungen sind im Browser nicht erlaubt. Nutze die Kalender-Erinnerung.';
+      showToast('Benachrichtigungen sind nicht erlaubt.');
+      return { ok: false, permission: false };
+    }
+  }
+  if (Notification.permission === 'granted') startWebReminderWatcher();
+  if (note) {
+    note.textContent = Notification.permission === 'granted'
+      ? 'Im Browser erscheinen Erinnerungen nur, solange AUSWEG geöffnet ist. Auf Android zuverlässig als lokale Benachrichtigung.'
+      : 'Im Browser nur nach Erlaubnis und solange AUSWEG geöffnet ist. Auf Android zuverlässig als lokale Benachrichtigung.';
+  }
+  return { ok: Notification.permission === 'granted' };
+}
+
+function initLocalReminders() {
+  const form = $('#localReminderForm');
+  if (!form) return;
+  const dailyEnabled = $('#reminderDailyEnabled');
+  const dailyTime = $('#reminderDailyTime');
+  const urgeEnabled = $('#reminderUrgeEnabled');
+  const urgeTime = $('#reminderUrgeTime');
+  const badge = $('#localReminderBadge');
+  const note = $('#localReminderNote');
+
+  if (dailyEnabled) dailyEnabled.checked = state.reminders.dailyEnabled;
+  if (dailyTime) dailyTime.value = state.reminders.dailyTime;
+  if (urgeEnabled) urgeEnabled.checked = state.reminders.urgeEnabled;
+  if (urgeTime) urgeTime.value = state.reminders.urgeTime;
+  if (badge) badge.textContent = isNativePlatform() ? 'Android-Benachrichtigung' : 'Browser';
+  if (note) {
+    note.textContent = isNativePlatform()
+      ? 'Erinnerungen erscheinen als lokale Benachrichtigung auf diesem Gerät. Standardmäßig aus.'
+      : 'Im Browser erscheinen Erinnerungen nur, solange AUSWEG geöffnet ist. Auf Android zuverlässig als lokale Benachrichtigung.';
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const dailyValue = dailyTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(dailyTime.value) ? dailyTime.value : state.reminders.dailyTime;
+    const urgeValue = urgeTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(urgeTime.value) ? urgeTime.value : state.reminders.urgeTime;
+    state.reminders = normalizeReminders({
+      dailyEnabled: Boolean(dailyEnabled && dailyEnabled.checked),
+      dailyTime: dailyValue,
+      urgeEnabled: Boolean(urgeEnabled && urgeEnabled.checked),
+      urgeTime: urgeValue,
+    });
+    saveJSON(STORAGE_KEYS.reminders, state.reminders);
+    const result = await applyLocalReminders({ silent: false });
+    if (result.ok) {
+      showToast(state.reminders.dailyEnabled || state.reminders.urgeEnabled ? 'Erinnerungen gespeichert.' : 'Erinnerungen ausgeschaltet.');
+    }
+  });
+
+  if (state.reminders.dailyEnabled || state.reminders.urgeEnabled) {
+    applyLocalReminders({ silent: true });
+  }
+}
+
+/* --------------------------------------------------------------------------
+   App-Sperre mit Fingerabdruck / Geräte-PIN
+   -------------------------------------------------------------------------- */
+
+function getNativeLockPlugin() {
+  try {
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AuswegLock;
+    return plugin && typeof plugin.authenticate === 'function' ? plugin : null;
+  } catch {
+    return null;
+  }
+}
+
+function isLockSupported() {
+  return isNativePlatform() && Boolean(getNativeLockPlugin());
+}
+
+function loadLockSetting() {
+  const value = loadJSON(LOCK_KEY, null);
+  return Boolean(value && value.enabled);
+}
+
+function saveLockSetting(enabled) {
+  saveJSON(LOCK_KEY, { enabled: Boolean(enabled) });
+}
+
+function setLockOverlay(visible) {
+  const overlay = $('#appLock');
+  if (!overlay) return;
+  overlay.hidden = !visible;
+  appLocked = visible;
+  document.body.style.overflow = visible ? 'hidden' : '';
+  if (visible) $('#appLockUnlock')?.focus({ preventScroll: true });
+}
+
+async function authenticateNativeLock() {
+  const plugin = getNativeLockPlugin();
+  if (!plugin) return { ok: false, reason: 'unavailable' };
+  try {
+    return await plugin.authenticate();
+  } catch {
+    return { ok: false, reason: 'error' };
+  }
+}
+
+async function promptAppUnlock({ auto = false } = {}) {
+  if (!lockEnabled || !isLockSupported()) return;
+  if (lockBusy) {
+    setLockOverlay(true);
+    return;
+  }
+  lockBusy = true;
+  lockHiddenAt = 0;
+  setLockOverlay(true);
+  const status = $('#appLockStatus');
+  const button = $('#appLockUnlock');
+  if (button) button.disabled = true;
+  if (status) status.textContent = auto ? 'Bitte bestätige deinen Fingerabdruck oder deine Geräte-PIN.' : 'Bitte bestätige, um zu entsperren.';
+  const result = await authenticateNativeLock();
+  if (result && result.ok) {
+    lockHiddenAt = 0;
+    setLockOverlay(false);
+    if (status) status.textContent = '';
+  } else if (status) {
+    status.textContent = result && result.reason === 'unavailable'
+      ? 'Fingerabdruck und Geräte-PIN sind auf diesem Gerät nicht eingerichtet.'
+      : 'Nicht entsperrt. Tippe auf „Entsperren“, um es erneut zu versuchen.';
+  }
+  lockBusy = false;
+  if (button) button.disabled = false;
+}
+
+async function initAppLock() {
+  const toggle = $('#appLockToggle');
+  const note = $('#appLockNote');
+  const badge = $('#lockStatusBadge');
+  lockEnabled = loadLockSetting();
+  const plugin = getNativeLockPlugin();
+  const nativeSupported = isNativePlatform() && Boolean(plugin);
+  if (toggle) {
+    toggle.disabled = true;
+    toggle.checked = lockEnabled && nativeSupported;
+  }
+  if (badge) badge.textContent = nativeSupported ? 'Android-App' : 'Nur Android-App';
+  if (!nativeSupported) {
+    if (lockEnabled) {
+      lockEnabled = false;
+      saveLockSetting(false);
+    }
+    if (note) note.textContent = 'Nur in der Android-App verfügbar. Im Browser gibt es keinen Fingerabdruck-Schutz.';
+    return;
+  }
+
+  let available = false;
+  try {
+    const result = typeof plugin.isAvailable === 'function' ? await plugin.isAvailable() : null;
+    available = Boolean(result && result.available);
+  } catch {
+    available = false;
+  }
+  if (toggle) toggle.disabled = !available;
+  if (!available) {
+    if (badge) badge.textContent = 'Nicht verfügbar';
+    if (note) note.textContent = 'Richte zuerst auf dem Gerät einen Fingerabdruck oder eine Bildschirmsperre ein.';
+    if (lockEnabled) {
+      lockEnabled = false;
+      saveLockSetting(false);
+      if (toggle) toggle.checked = false;
+    }
+    return;
+  }
+  if (note) {
+    note.textContent = 'Beim Öffnen und nach 15 Sekunden im Hintergrund fragt AUSWEG nach Fingerabdruck oder Geräte-PIN. Die Einträge werden dadurch nicht verschlüsselt.';
+  }
+  if (toggle) toggle.checked = lockEnabled;
+  if (lockEnabled) window.setTimeout(() => promptAppUnlock({ auto: true }), 120);
+
+  toggle?.addEventListener('change', async () => {
+    if (lockBusy) {
+      toggle.checked = lockEnabled;
+      return;
+    }
+    const want = Boolean(toggle.checked);
+    lockBusy = true;
+    toggle.disabled = true;
+    if (note) note.textContent = 'Bitte mit Fingerabdruck oder Geräte-PIN bestätigen.';
+    const result = await authenticateNativeLock();
+    lockBusy = false;
+    toggle.disabled = false;
+    if (result && result.ok) {
+      lockEnabled = want;
+      saveLockSetting(want);
+      toggle.checked = want;
+      if (note) {
+        note.textContent = 'Beim Öffnen und nach 15 Sekunden im Hintergrund fragt AUSWEG nach Fingerabdruck oder Geräte-PIN. Die Einträge werden dadurch nicht verschlüsselt.';
+      }
+      showToast(want ? 'App-Sperre eingeschaltet.' : 'App-Sperre ausgeschaltet.');
+    } else {
+      toggle.checked = lockEnabled;
+      if (note) note.textContent = 'Nicht bestätigt. Einstellung bleibt unverändert.';
+    }
+  });
+
+  $('#appLockUnlock')?.addEventListener('click', () => promptAppUnlock({ auto: false }));
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      lockHiddenAt = Date.now();
+      return;
+    }
+    const away = lockHiddenAt ? Date.now() - lockHiddenAt : 0;
+    lockHiddenAt = 0;
+    if (lockEnabled && !appLocked && away >= 15000) promptAppUnlock({ auto: true });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Android-Schnellzugriff „Drang jetzt“
+   -------------------------------------------------------------------------- */
+
+function handleShortcutAction(action) {
+  if (action !== 'urge') return;
+  setView('sofort');
+  if (urgeState.completed) resetUrgeState();
+  if (!urgeState.running) startOrPauseUrge();
+  showToast('Drang-Timer gestartet.');
+}
+
+async function initShortcuts() {
+  window.addEventListener('ausweg:shortcut', (event) => {
+    const action = event && event.detail ? event.detail.action : '';
+    if (action) handleShortcutAction(action);
+  });
+  if (!isNativePlatform()) return;
+  try {
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AuswegShortcuts;
+    if (plugin && typeof plugin.consumeLaunchAction === 'function') {
+      const result = await plugin.consumeLaunchAction();
+      if (result && result.action) window.setTimeout(() => handleShortcutAction(result.action), 200);
+    }
+  } catch {
+    /* Schnellzugriff ist optional. */
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -3131,6 +3833,7 @@ function initUrgeCapture() {
     state.urges = normalizeUrges([entry, ...state.urges]);
     saveJSON(STORAGE_KEYS.urges, state.urges);
     renderUrgeLogHistory();
+    renderHelpAnalysis();
     closeUrgeCapture();
     showToast('Im Drang-Protokoll gespeichert. Kein Rückfall – nur ein Datenpunkt.');
   });
@@ -3606,6 +4309,7 @@ function initServiceWorker() {
 async function init() {
   initGlobalEvents();
   initAppearance();
+  initAppLock();
   initNavigation();
   initProfile();
   initIfThen();
@@ -3614,12 +4318,14 @@ async function init() {
   initWeekly();
   initRelapse();
   initReminder();
+  initLocalReminders();
   initUrgeLog();
   initWins();
   initBackup();
   initTodayFocus();
   initMilestone();
   initUrge();
+  renderHelpAnalysis();
   initUpdateBanner();
   initEditor();
   initServiceWorker();
@@ -3627,6 +4333,7 @@ async function init() {
   await loadPlan();
 
   setView(getViewFromHash(), { history: false, scroll: false });
+  initShortcuts();
   showStoredNotice();
   checkForGitHubRelease();
 }

@@ -600,6 +600,18 @@
               </div>
             </article>
 
+            <article class="tool-card" id="helpAnalysis" aria-labelledby="helpAnalysisTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">AUSWERTUNG</span>
+                  <h2 id="helpAnalysisTitle">Was hilft mir?</h2>
+                  <p>Deine letzten 30 Tage als ruhiger Überblick: Welche Auslöser gehen mit starkem Drang einher, was hat geholfen – und wann ist der Drang stärker? Nur eine Beobachtung, keine Diagnose.</p>
+                </div>
+                <span class="no-streak-badge">Letzte 30 Tage · Nur Beobachtung</span>
+              </div>
+              <div class="help-analysis" id="helpAnalysisBody" aria-live="polite"></div>
+            </article>
+
             <article class="tool-card" id="weeklyTool" aria-labelledby="weeklyToolTitle">
               <div class="tool-head">
                 <div>
@@ -611,6 +623,7 @@
               <div class="weekly-insights" id="weeklyInsights" aria-live="polite"></div>
               <div class="weekly-grid">
                 <form class="weekly-form" id="weeklyForm" novalidate>
+                  <p class="tool-footnote weekly-prefill-note" id="weeklyPrefillNote" hidden>Aus deinen Tages-Checks der letzten 7 Tage vorausgefüllt. Prüfe und ändere den Text gern.</p>
                   <div class="field">
                     <label for="weeklyGood">Was hat diese Woche gut funktioniert?</label>
                     <textarea id="weeklyGood" rows="2" placeholder="z. B. Der Spaziergang nach der Arbeit und das Handy auf dem Flur."></textarea>
@@ -707,7 +720,7 @@
                 <div>
                   <span class="tool-kicker">WERKZEUG 06</span>
                   <h2 id="reminderToolTitle">Sanfte Erinnerung</h2>
-                  <p>Lege eine tägliche Erinnerung für deinen Tages-Check in deinen Kalender. Die App sendet keine Benachrichtigungen und keine Daten.</p>
+                  <p>Lege eine tägliche Erinnerung für deinen Tages-Check in deinen Kalender. Die Kalenderdatei funktioniert überall – ohne Benachrichtigungsrechte.</p>
                 </div>
               </div>
               <div class="reminder-grid">
@@ -723,6 +736,51 @@
                   <button type="button" class="btn btn-primary" id="downloadReminder">Kalender-Erinnerung herunterladen (.ics)</button>
                 </div>
               </div>
+            </article>
+
+            <article class="tool-card" id="localReminderTool" aria-labelledby="localReminderToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">ERINNERUNG · LOKAL</span>
+                  <h2 id="localReminderToolTitle">Erinnerungen auf dem Gerät</h2>
+                  <p>Erhalte einen Hinweis für den Tages-Check und die Drang-Übung – direkt auf diesem Gerät. Die Erinnerungen werden nur lokal geplant, ohne Konto und ohne Server.</p>
+                </div>
+                <span class="no-streak-badge" id="localReminderBadge">Browser</span>
+              </div>
+              <form class="local-reminder-form" id="localReminderForm" novalidate>
+                <div class="local-reminder-row">
+                  <label class="appearance-switch local-reminder-switch" for="reminderDailyEnabled">
+                    <span class="appearance-row-copy">
+                      <strong>Tages-Check</strong>
+                      <span>Täglich zur gewählten Zeit.</span>
+                    </span>
+                    <input type="checkbox" id="reminderDailyEnabled">
+                    <span class="appearance-switch-track" aria-hidden="true"></span>
+                  </label>
+                  <div class="field local-reminder-time">
+                    <label for="reminderDailyTime">Uhrzeit</label>
+                    <input type="time" id="reminderDailyTime" value="20:00">
+                  </div>
+                </div>
+                <div class="local-reminder-row">
+                  <label class="appearance-switch local-reminder-switch" for="reminderUrgeEnabled">
+                    <span class="appearance-row-copy">
+                      <strong>Drang-Übung</strong>
+                      <span>Ein kurzer Hinweis für die 90-Sekunden-Übung.</span>
+                    </span>
+                    <input type="checkbox" id="reminderUrgeEnabled">
+                    <span class="appearance-switch-track" aria-hidden="true"></span>
+                  </label>
+                  <div class="field local-reminder-time">
+                    <label for="reminderUrgeTime">Uhrzeit</label>
+                    <input type="time" id="reminderUrgeTime" value="18:00">
+                  </div>
+                </div>
+                <div class="local-reminder-foot">
+                  <button type="submit" class="btn btn-primary" id="saveLocalReminders">Erinnerungen übernehmen</button>
+                  <p class="tool-footnote" id="localReminderNote">Im Browser erscheinen Erinnerungen nur, solange AUSWEG geöffnet ist. Auf Android zuverlässig als lokale Benachrichtigung.</p>
+                </div>
+              </form>
             </article>
 
             <article class="tool-card" id="urgeLogTool" aria-labelledby="urgeLogToolTitle">
@@ -1020,6 +1078,28 @@
             </div>
             <p class="tool-footnote" id="backupHint">„Zusammenführen“ ergänzt fehlende Einträge, deine vorhandenen bleiben. „Ersetzen“ überschreibt alle lokalen Daten mit der Sicherung.</p>
           </section>
+
+          <section class="data-card" id="lockCard" aria-labelledby="lockCardTitle">
+            <div class="tool-head">
+              <div>
+                <span class="tool-kicker">APP-SPERRE</span>
+                <h2 id="lockCardTitle">Fingerabdruck oder Geräte-PIN</h2>
+                <p>Schütze AUSWEG beim Öffnen mit dem Fingerabdruck oder der Geräte-PIN. Die Sperre ist nur in der Android-App verfügbar. Deine Einträge werden dadurch nicht verschlüsselt.</p>
+              </div>
+              <span class="no-streak-badge" id="lockStatusBadge">Nur Android-App</span>
+            </div>
+            <div class="appearance-row appearance-row--switch lock-row">
+              <label class="appearance-switch" for="appLockToggle">
+                <span class="appearance-row-copy">
+                  <strong>App-Sperre aktiv</strong>
+                  <span>Fragt beim Start und nach 15 Sekunden im Hintergrund nach Fingerabdruck oder Geräte-PIN.</span>
+                </span>
+                <input type="checkbox" id="appLockToggle">
+                <span class="appearance-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <p class="tool-footnote" id="appLockNote">Wird geladen …</p>
+          </section>
         </section>
 
         <!-- 08 DIE IDEE -->
@@ -1246,7 +1326,7 @@
               </div>
               <div class="idea-step-body">
                 <p>Tages-Checks zeigen einzelne Momente. Der Wochen-Check macht daraus eine Richtung. Einmal pro Woche nimmst du dir zehn Minuten und beantwortest drei Fragen: Was hat gut funktioniert? Welche Situation war schwer, und was war der Auslöser? Was änderst du in der nächsten Woche?</p>
-                <p>Die App fasst dafür deine Tages-Checks der letzten sieben Tage als kurze Erkenntnisse zusammen. Du kannst die Zusammenfassung in die Felder übernehmen und frei anpassen. Der wichtigste Teil kommt danach: Aus dem Wochen-Check wird ein konkreter nächster Schritt. AUSWEG schlägt dir vor, eine Schutzregel als Wenn-Dann-Plan zu formulieren – vorausgefüllt aus deiner schweren Situation und deiner Änderung.</p>
+                <p>Die App fasst dafür deine Tages-Checks der letzten sieben Tage als kurze Erkenntnisse zusammen und füllt die drei Felder beim Öffnen automatisch damit vor. Du kannst den Text frei prüfen und anpassen; wenn du die Felder leerst, bleiben sie leer. Der wichtigste Teil kommt danach: Aus dem Wochen-Check wird ein konkreter nächster Schritt. AUSWEG schlägt dir vor, eine Schutzregel als Wenn-Dann-Plan zu formulieren – vorausgefüllt aus deiner schweren Situation und deiner Änderung.</p>
                 <p>So bleibt der Wochen-Check nicht bei guten Vorsätzen stehen. Er endet in einer Regel, die in der nächsten Woche greifen kann und die du in Werkzeug 02 weiterbearbeiten kannst. Wenn alle drei Wenn-Dann-Plätze belegt sind, überschreibt die App keinen alten Plan. Sie sagt dir stattdessen, dass du sie in Werkzeug 02 anpassen sollst.</p>
               </div>
               <div class="idea-where">
@@ -1293,8 +1373,8 @@
                 </div>
               </div>
               <div class="idea-step-body">
-                <p>AUSWEG ist bewusst so gebaut, dass die App dich nicht überwacht und nicht unter Druck setzt. Alles, was du einträgst – Anker, Wenn-Dann-Pläne, Notfallplan, Tages-Checks, Drang-Einträge, Erfolge, Wochen-Checks, Rückfall-Checks und Erinnerungszeit – bleibt auf diesem Gerät. Es gibt kein Konto, kein Backend, keine Werbung und keine Übertragung deiner Einträge. Nur die Versionsprüfung fragt höchstens einmal täglich bei GitHub nach, ob es eine neue Version gibt.</p>
-                <p>Die Seite funktioniert nach dem ersten Laden auch offline; die Schriften liegen auf dem Gerät. Die Erinnerung ist eine Kalenderdatei, die du selbst herunterlädst – die App sendet keine Push-Nachrichten. Unter Deine Daten kannst du eine Sicherungsdatei herunterladen und bei Bedarf wieder einlesen. Auch das Aussehen ist Teil des Gedankens: ruhige Farben, gut lesbare Schriften, Hell und Dunkel und weniger Bewegung auf Wunsch. Ein ruhiger Bildschirm soll dich im Drang nicht zusätzlich reizen.</p>
+                <p>AUSWEG ist bewusst so gebaut, dass die App dich nicht überwacht und nicht unter Druck setzt. Alles, was du einträgst – Anker, Wenn-Dann-Pläne, Notfallplan, Tages-Checks, Drang-Einträge, Erfolge, Wochen-Checks, Rückfall-Checks und Erinnerungszeiten – bleibt auf diesem Gerät. Es gibt kein Konto, kein Backend, keine Werbung und keine Übertragung deiner Einträge. Nur die Versionsprüfung fragt höchstens einmal täglich bei GitHub nach, ob es eine neue Version gibt.</p>
+                <p>Die Seite funktioniert nach dem ersten Laden auch offline; die Schriften liegen auf dem Gerät. Für Erinnerungen gibt es zwei Wege: eine Kalenderdatei, die du selbst herunterlädst, und lokale Erinnerungen auf dem Gerät. In der Android-App erscheinen sie als Benachrichtigung, im Browser nur, solange AUSWEG geöffnet ist. Es gibt keinen Server, der dir Nachrichten schickt. In der Android-App kannst du außerdem den Schnellzugriff „Drang jetzt“ auf dem Startbildschirm nutzen und AUSWEG mit Fingerabdruck oder Geräte-PIN sperren; die Sperre schützt den Zugang, verschlüsselt aber nicht deine Einträge. Unter Deine Daten kannst du eine Sicherungsdatei herunterladen und bei Bedarf wieder einlesen. Auch das Aussehen ist Teil des Gedankens: ruhige Farben, gut lesbare Schriften, Hell und Dunkel und weniger Bewegung auf Wunsch. Ein ruhiger Bildschirm soll dich im Drang nicht zusätzlich reizen.</p>
                 <p>Und noch ein wichtiger Punkt: AUSWEG ist eine Selbsthilfe-App und keine medizinische Beratung oder Therapie. Sie kann dir helfen, deinen Plan zu ordnen und dranzubleiben. Bei starkem Leidensdruck oder akuter Gefahr brauchst du Menschen und professionelle Hilfe. Die Telefonseelsorge ist unter <a href="tel:08001110111">0800 111 0 111</a> kostenlos, anonym und rund um die Uhr erreichbar. In akuter Gefahr gilt der Notruf <a href="tel:112">112</a>.</p>
               </div>
               <div class="idea-where">
@@ -1391,6 +1471,17 @@
       <button type="button" class="btn btn-lime btn-mini" id="updateBannerAction">Neu laden</button>
       <button type="button" class="btn btn-on-dark btn-mini" id="updateBannerClose">Später</button>
       <a class="update-banner-link" id="updateBannerLink" href="#" target="_blank" rel="noopener" hidden>Release-Seite öffnen ↗</a>
+    </div>
+  </div>
+
+  <div class="app-lock" id="appLock" hidden>
+    <div class="app-lock-card" role="dialog" aria-modal="true" aria-labelledby="appLockTitle" aria-describedby="appLockText">
+      <span class="tool-kicker">AUSWEG · GESPERRT</span>
+      <h2 id="appLockTitle">App entsperren</h2>
+      <p id="appLockText">Bestätige deinen Fingerabdruck oder deine Geräte-PIN, um deine Einträge zu sehen.</p>
+      <p class="app-lock-status" id="appLockStatus" aria-live="polite"></p>
+      <button type="button" class="btn btn-lime" id="appLockUnlock">Entsperren</button>
+      <p class="app-lock-note">Deine Einträge bleiben lokal auf diesem Gerät.</p>
     </div>
   </div>
 
