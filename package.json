@@ -6,7 +6,7 @@
   "description": "AUSWEG: Evidenzgeprüfter Plan und lokale Werkzeuge zum Reduzieren oder Stoppen von Pornokonsum – als Web-App und Android-App.",
   "license": "MIT",
   "engines": {
-    "node": ">=18"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node server.mjs",

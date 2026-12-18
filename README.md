@@ -4,7 +4,7 @@ Ein klarer, evidenzgeprüfter Plan, um Pornokonsum zu stoppen oder deutlich zu r
 
 ## Starten
 
-Voraussetzung: Node.js (Version 18 oder neuer). Für die Web-App sind keine Pakete zu installieren.
+Voraussetzung: Node.js (Version 24 oder neuer; für `npm start` allein genügt Version 18). Für die Web-App sind keine Pakete zu installieren.
 
 ```bash
 npm start
@@ -98,7 +98,7 @@ Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionC
 
 ## Android-App lokal bauen
 
-Voraussetzungen: Node.js 18+, Java 21 oder neuer und das Android-SDK (Platform 37, Build-Tools 37.0.0). Der Build in GitHub Actions nutzt Java 21 und installiert die SDK-Pakete selbst.
+Voraussetzungen: Node.js 24 oder neuer (Capacitor 9.2 verlangt das), Java 21 oder neuer und das Android-SDK (Platform 37, Build-Tools 37.0.0). Der Build in GitHub Actions nutzt Node 24 und Java 21 und installiert die SDK-Pakete selbst.
 
 ```bash
 npm install
