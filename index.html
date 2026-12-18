@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AUSWEG: Ein klarer, evidenzbasierter Plan, um Pornokonsum zu stoppen oder deutlich zu reduzieren. Mit Sofort-Hilfe, 7-Tage-Plan, Werkzeugen und bearbeitbarer Markdown-Datei.">
+  <meta name="theme-color" content="#12251f">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('ausweg.appearance.v1') || 'null') || {};
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var mode = saved.mode === 'dark' || (saved.mode === 'system' && prefersDark) ? 'dark' : 'light';
+        var root = document.documentElement;
+        root.dataset.mode = mode;
+        root.dataset.colorTheme = saved.colorTheme || 'forest';
+        root.dataset.font = saved.font || 'sans';
+        root.dataset.fontSize = saved.fontSize || 'normal';
+        root.dataset.contrast = saved.contrast || 'normal';
+        root.dataset.motion = saved.motion || 'normal';
+        root.dataset.calm = saved.calm ? 'true' : 'false';
+        root.style.colorScheme = mode;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c1512' : '#f4f0e7');
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>AUSWEG — Dein Plan, wenn der Reflex schneller ist als du</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Seitennavigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42" fill="none">
+            <circle cx="21" cy="21" r="19" stroke="currentColor" stroke-opacity=".28" stroke-width="1.4"/>
+            <path d="M10.5 28.5C10.5 17.8 18.2 11 29.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M30.5 28.5C26.2 23.8 21.5 21.5 16 21.5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="29.5" cy="11" r="3" fill="var(--accent)"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">AUSWEG</span>
+          <span class="brand-tag">Klarheit statt Reflex</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Hauptnavigation">
+        <button type="button" class="nav-item is-active" data-view="overview">
+          <span class="nav-num">01</span><span class="nav-label">Überblick</span>
+        </button>
+        <button type="button" class="nav-item" data-view="understand">
+          <span class="nav-num">02</span><span class="nav-label">Verstehen</span>
+        </button>
+        <button type="button" class="nav-item" data-view="plan">
+          <span class="nav-num">03</span><span class="nav-label">Dein Plan</span>
+        </button>
+        <button type="button" class="nav-item nav-item--urgent" data-view="sofort">
+          <span class="nav-num">04</span><span class="nav-label">Sofort-Hilfe</span><span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="nav-item" data-view="tools">
+          <span class="nav-num">05</span><span class="nav-label">Werkzeuge</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sources">
+          <span class="nav-num">06</span><span class="nav-label">Quellen &amp; Hilfe</span>
+        </button>
+        <button type="button" class="nav-item" data-view="appearance">
+          <span class="nav-num">07</span><span class="nav-label">Aussehen</span>
+        </button>
+        <button type="button" class="nav-item" data-view="idea">
+          <span class="nav-num">08</span><span class="nav-label">Die Idee</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-progress" aria-label="Fortschritt im Plan">
+        <div class="progress-head">
+          <span class="progress-kicker">DEIN FORTSCHRITT</span>
+          <span class="progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18"/>
+              <circle class="ring-value" id="sidebarRing" cx="22" cy="22" r="18"/>
+            </svg>
+          </span>
+        </div>
+        <div class="progress-numbers"><strong id="sidebarProgressCount">0</strong><span id="sidebarProgressTotal">von 0 Aufgaben</span></div>
+        <div class="progress-bar" aria-hidden="true"><span id="sidebarProgressBar"></span></div>
+        <p class="progress-note">Kleine Schritte zählen. Abgehakte Aufgaben bleiben in diesem Browser gespeichert.</p>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="btn btn-lime btn-block" id="openEditorSidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Plan bearbeiten
+        </button>
+        <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span> Bleibt auf diesem Gerät. Keine Anmeldung. Keine Übertragung deiner Einträge.</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <span class="topbar-kicker">AUSWEG</span>
+            <span class="topbar-title" id="topbarTitle">Überblick</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="local-badge"><span class="privacy-dot" aria-hidden="true"></span> Lokal &amp; privat</span>
+          <button type="button" class="btn btn-sofort" data-view="sofort">
+            <span class="sofort-dot" aria-hidden="true"></span> Drang? Sofort-Hilfe
+          </button>
+          <button type="button" class="icon-btn" id="openEditorTop" aria-label="Plan bearbeiten" title="Plan bearbeiten">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main" tabindex="-1">
+        <!-- 01 ÜBERBLICK -->
+        <section class="view is-active" id="view-overview" data-panel="overview">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> DEIN PLAN · BASIERT AUF NEUROWISSENSCHAFT &amp; VERHALTENSTHERAPIE</p>
+              <h1>Zwischen Reiz und Reflex liegt ein <em>Moment</em>, den du gewinnen kannst.</h1>
+              <p class="hero-lead">Kein Urteil. Keine Verbote von oben. Ein klarer Plan für den Moment, in dem dein Kopf den schnellen Weg will – und du dich für den Weg entscheidest, der zu deinem Leben passt.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" data-goto="plan" data-target="tag-1">
+                  Mit Tag 1 beginnen
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="btn btn-ghost btn-lg" data-view="sofort">
+                  <span class="sofort-dot" aria-hidden="true"></span> Ich spüre gerade Drang
+                </button>
+              </div>
+              <ul class="hero-points" aria-label="Was dich erwartet">
+                <li>Evidenzgeprüft</li>
+                <li>7-Tage-Startplan</li>
+                <li>90-Sekunden-Soforthilfe</li>
+                <li>Als Markdown anpassbar</li>
+              </ul>
+            </div>
+
+            <aside class="hero-anchor" aria-label="Dein Werte-Anker">
+              <div class="anchor-orbit" aria-hidden="true"></div>
+              <div class="hero-anchor-head">
+                <span class="anchor-label">DEIN ANKER</span>
+                <span class="anchor-day" id="heroDay">TAG 1</span>
+              </div>
+              <blockquote class="hero-quote" id="heroWhy">„Ich will Nähe, Energie und Selbstachtung – nicht nur zehn Minuten Reiz.“</blockquote>
+              <p class="hero-sentence" id="heroSentence">Dein Satz für den Drang erscheint hier, sobald du deinen Anker setzt.</p>
+              <div class="hero-anchor-foot">
+                <span class="anchor-goal" id="heroGoal">Ziel · 30 Tage</span>
+                <button type="button" class="anchor-edit" data-view="tools">Anker bearbeiten <span aria-hidden="true">→</span></button>
+              </div>
+            </aside>
+          </div>
+
+          <section class="first-start" id="firstStart" aria-labelledby="firstStartHeading">
+            <div class="first-start-head">
+              <span class="today-eyebrow">DEIN ERSTER START</span>
+              <h2 id="firstStartHeading">Drei kleine Schritte reichen.</h2>
+              <p>Du musst nichts perfekt ausfüllen. Sobald diese Punkte stehen, verschwindet die Liste von selbst.</p>
+            </div>
+            <ol class="first-start-list" id="firstStartList">
+              <li class="first-start-item" data-first-step="anchor">
+                <div class="first-start-top">
+                  <span class="first-start-check" aria-hidden="true"></span>
+                  <span class="first-start-state">Offen</span>
+                </div>
+                <div class="first-start-copy">
+                  <strong>Warum aufschreiben</strong>
+                  <span>Ein Satz darüber, was du gewinnen willst.</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-mini first-start-btn" data-goto="tools" data-target="anchorTool">Anker öffnen</button>
+              </li>
+              <li class="first-start-item" data-first-step="ifthen">
+                <div class="first-start-top">
+                  <span class="first-start-check" aria-hidden="true"></span>
+                  <span class="first-start-state">Offen</span>
+                </div>
+                <div class="first-start-copy">
+                  <strong>Wenn-Dann-Plan schreiben</strong>
+                  <span>Ein Auslöser und eine kleine Handlung.</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-mini first-start-btn" data-goto="tools" data-target="ifThenTool">Wenn-Dann öffnen</button>
+              </li>
+              <li class="first-start-item" data-first-step="exits">
+                <div class="first-start-top">
+                  <span class="first-start-check" aria-hidden="true"></span>
+                  <span class="first-start-state">Offen</span>
+                </div>
+                <div class="first-start-copy">
+                  <strong>Notausgänge prüfen</strong>
+                  <span>Drei Wege, die im Drang schnell gehen.</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-mini first-start-btn" data-view="sofort">Sofort-Hilfe öffnen</button>
+              </li>
+            </ol>
+          </section>
+
+          <section class="today-focus" aria-labelledby="todayFocusTitle">
+            <div class="today-head">
+              <div>
+                <span class="today-eyebrow">HEUTE · DEIN NÄCHSTER SCHRITT</span>
+                <h2 id="todayFocusTitle">Ein Schritt reicht.</h2>
+              </div>
+              <span class="today-date" id="todayDate">TAG 1</span>
+            </div>
+            <div class="today-grid">
+              <article class="today-card today-card--task">
+                <span class="today-kicker">NÄCHSTE AUFGABE</span>
+                <p class="today-main" id="todayTaskText">Deine nächste Aufgabe erscheint hier.</p>
+                <p class="today-meta" id="todayTaskMeta"></p>
+                <button type="button" class="btn btn-primary btn-mini" id="todayTaskBtn">Zur Aufgabe</button>
+              </article>
+              <article class="today-card">
+                <span class="today-kicker">TAGES-CHECK</span>
+                <p class="today-main" id="todayCheckText">Heute noch kein Check-in.</p>
+                <p class="today-meta" id="todayCheckMeta">Kurz festhalten, wie der Tag war. Lücken sind okay.</p>
+                <button type="button" class="btn btn-ghost btn-mini" id="todayCheckBtn">Check-in öffnen</button>
+              </article>
+              <article class="today-card">
+                <span class="today-kicker">WENN-DANN-PLAN</span>
+                <p class="today-main" id="todayIfThenText">Noch kein Wenn-Dann-Plan gespeichert.</p>
+                <p class="today-meta" id="todayIfThenMeta">Verbinde einen Auslöser mit einer konkreten Handlung.</p>
+                <button type="button" class="btn btn-ghost btn-mini" id="todayIfThenBtn">Plan anpassen</button>
+              </article>
+            </div>
+            <div class="today-win" id="todayWin" hidden>
+              <div class="today-win-copy">
+                <span class="today-kicker">ERFOLG</span>
+                <p class="today-main" id="todayWinText"></p>
+                <p class="today-meta" id="todayWinMeta"></p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-mini" id="todayWinBtn">Erfolg festhalten</button>
+            </div>
+            <div class="milestone-box" id="todayMilestone" hidden aria-live="polite">
+              <span class="tool-kicker">DEIN MEILENSTEIN</span>
+              <h3 id="milestoneTitle">Tag 7 erreicht.</h3>
+              <p id="milestoneText"></p>
+              <div class="milestone-actions">
+                <button type="button" class="btn btn-primary btn-mini" id="milestoneContinue">Ziel fortsetzen</button>
+                <button type="button" class="btn btn-ghost btn-mini" id="milestoneAdjust">Ziel anpassen</button>
+                <button type="button" class="btn btn-ghost btn-mini" id="milestoneHelp">Hilfe ansehen</button>
+                <button type="button" class="text-btn milestone-later" id="milestoneLater">Später</button>
+              </div>
+              <p class="milestone-note">„Ziel fortsetzen“ setzt dein Startdatum auf heute.</p>
+            </div>
+          </section>
+
+          <div class="stat-strip" aria-label="Drei Zahlen zum Einstieg">
+            <div class="stat">
+              <div class="stat-num">93<span>%</span></div>
+              <div class="stat-copy">
+                <strong>weniger Konsum</strong>
+                <p>in der ACT-Gruppe direkt nach 12 Sitzungen. Kleine Stichprobe: 28 Männer.</p>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">7<span> Tage</span></div>
+              <div class="stat-copy">
+                <strong>ohne Warten starten</strong>
+                <p>Ein 7-Tage-Abstinenzversuch zeigte insgesamt keine höheren Entzugswerte. Bei starkem Konsum vorsichtig sein.</p>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">1<span> Anker</span></div>
+              <div class="stat-copy">
+                <strong>der dich trägt</strong>
+                <p>Ein konkreter Wert, der jeder Entscheidung eine Richtung gibt.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="view-section overview-section">
+            <div class="section-kicker"><span>01</span> Der Plan im Überblick</div>
+            <div class="md-content" id="md-overview">
+              <div class="loading-state">Plan wird geladen …</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 VERSTEHEN -->
+        <section class="view" id="view-understand" data-panel="understand" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 02 · VERSTEHEN</p>
+            <h1>Was im Kopf passiert – <em>und was davon stimmt.</em></h1>
+            <p class="page-lead">Das Video liefert gute Ideen, aber auch starke Zuspitzungen. Hier stehen die Mechanismen, die dir wirklich beim Ändern helfen – mit einer ehrlichen Einordnung der Studienlage.</p>
+            <div class="evidence-legend" aria-label="Einordnung der Aussagen">
+              <span class="legend-item"><span class="legend-dot legend-dot--good"></span> Gut belegt</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--hint"></span> Hinweise</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--open"></span> Umstritten</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--opinion"></span> Persönliche Empfehlung</span>
+            </div>
+          </header>
+          <div class="md-content" id="md-understand"></div>
+        </section>
+
+        <!-- 03 DEIN PLAN -->
+        <section class="view" id="view-plan" data-panel="plan" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 03 · DEIN PLAN</p>
+            <h1>Vier Phasen. Sieben Tage. <em>Ein klares Vorgehen.</em></h1>
+            <p class="page-lead">Du musst nicht alles auf einmal ändern. Arbeite die Phasen durch, hake ab, was du getan hast, und passe den Plan an dein Leben an.</p>
+          </header>
+
+          <div class="plan-progress-card">
+            <div class="plan-progress-main">
+              <span class="progress-kicker">DEIN FORTSCHRITT</span>
+              <div class="plan-progress-numbers"><strong id="planProgressCount">0</strong><span>/ <span id="planProgressTotal">0</span> Aufgaben erledigt</span></div>
+              <div class="progress-bar progress-bar--large" aria-hidden="true"><span id="planProgressBar"></span></div>
+            </div>
+            <div class="plan-progress-side">
+              <p id="planProgressHint">Wähle eine Aufgabe, die du heute schaffst.</p>
+              <button type="button" class="text-btn" id="resetTasks">Fortschritt zurücksetzen</button>
+            </div>
+          </div>
+
+          <div class="phase-nav" id="phaseNav" aria-label="Phasen im Plan"></div>
+          <div class="md-content plan-content" id="md-plan"></div>
+        </section>
+
+        <!-- 04 SOFORT-HILFE -->
+        <section class="view" id="view-sofort" data-panel="sofort" hidden>
+          <header class="page-head">
+            <p class="eyebrow eyebrow--urgent"><span class="eyebrow-line" aria-hidden="true"></span> 04 · SOFORT-HILFE</p>
+            <h1>Der Drang ist da. <em>Du bist nicht allein.</em></h1>
+            <p class="page-lead">Du musst den Drang nicht besiegen. Du musst ihm nur 90 Sekunden nichts geben. Danach entscheidest du neu.</p>
+          </header>
+
+          <div class="sofort-grid">
+            <article class="urge-card" aria-labelledby="urgeTitle">
+              <div class="urge-waves" aria-hidden="true">
+                <svg viewBox="0 0 600 220" preserveAspectRatio="none"><path d="M0 130 C90 80, 150 80, 230 125 S390 175, 470 120 S560 70, 600 100"/><path d="M0 170 C100 120, 180 125, 250 160 S410 205, 490 155 S560 120, 600 140"/></svg>
+              </div>
+              <div class="urge-head">
+                <span class="urge-kicker"><span class="live-dot" aria-hidden="true"></span> URGE SURFING · 90 SEKUNDEN</span>
+                <span class="urge-step-label" id="urgeStepLabel">Bereit</span>
+              </div>
+              <div class="urge-body">
+                <div class="timer-ring" aria-hidden="true">
+                  <svg viewBox="0 0 220 220">
+                    <circle class="timer-track" cx="110" cy="110" r="94"/>
+                    <circle class="timer-value" id="urgeRing" cx="110" cy="110" r="94"/>
+                  </svg>
+                  <div class="timer-center">
+                    <span class="timer-label">NOCH</span>
+                    <span id="urgeTime">1:30</span>
+                    <span class="timer-unit">Minuten</span>
+                  </div>
+                </div>
+                <div class="urge-copy">
+                  <p class="urge-prompt" id="urgePrompt" aria-live="polite">Starte, wenn der Drang stärker wird als dein Vorsatz.</p>
+                  <div class="urge-controls">
+                    <button type="button" class="btn btn-lime btn-lg" id="urgeStart">90 Sekunden starten</button>
+                    <button type="button" class="btn btn-on-dark btn-lg" id="urgeReset" disabled>Zurücksetzen</button>
+                  </div>
+                  <button type="button" class="urge-capture-link" id="urgeCaptureOpen" hidden>Diesen Drang festhalten</button>
+                </div>
+              </div>
+              <div class="urge-steps" id="urgeSteps" aria-hidden="true">
+                <span class="is-active"></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="quick-actions">
+                <span class="quick-label">10-Minuten-Aktion wählen:</span>
+                <div class="quick-chips" id="quickActions">
+                  <button type="button" class="quick-chip" data-action="Rausgehen">Rausgehen</button>
+                  <button type="button" class="quick-chip" data-action="Kaltes Wasser">Kaltes Wasser</button>
+                  <button type="button" class="quick-chip" data-action="10 Liegestütze">10 Liegestütze</button>
+                  <button type="button" class="quick-chip" data-action="Jemanden anrufen">Jemanden anrufen</button>
+                  <button type="button" class="quick-chip" data-action="Handy weglegen">Handy weglegen</button>
+                </div>
+                <p class="quick-status" id="quickStatus" aria-live="polite"></p>
+              </div>
+              <div class="urge-capture" id="urgeCapture" hidden>
+                <span class="urge-capture-kicker">DIESEN DRANG FESTHALTEN</span>
+                <p class="urge-capture-note">Optional: Halte fest, wie stark der Drang war und was geholfen hat. Der Eintrag landet im Drang-Protokoll – ohne Rückfall-Etikett.</p>
+                <div class="urge-capture-grid">
+                  <label class="urge-capture-field" for="urgeCaptureStrength">
+                    <span>Stärke <output for="urgeCaptureStrength" id="urgeCaptureStrengthValue">5 / 10</output></span>
+                    <input type="range" id="urgeCaptureStrength" min="0" max="10" step="1" value="5">
+                  </label>
+                  <label class="urge-capture-field">
+                    <span>Auslöser</span>
+                    <input type="text" id="urgeCaptureTrigger" maxlength="220" autocomplete="off" placeholder="z. B. abends allein">
+                  </label>
+                  <label class="urge-capture-field">
+                    <span>Was hat geholfen?</span>
+                    <input type="text" id="urgeCaptureHelped" maxlength="220" autocomplete="off" placeholder="z. B. rausgehen">
+                  </label>
+                </div>
+                <div class="urge-capture-actions">
+                  <button type="button" class="btn btn-lime btn-mini" id="urgeCaptureSave">Ins Drang-Protokoll speichern</button>
+                  <button type="button" class="btn btn-on-dark btn-mini" id="urgeCaptureClose">Ausblenden</button>
+                </div>
+              </div>
+            </article>
+
+            <aside class="emergency-card" aria-label="Dein persönlicher Notfallplan">
+              <div class="emergency-head">
+                <span class="anchor-label">DEIN PERSÖNLICHER NOTFALLPLAN</span>
+                <span class="anchor-day" id="emergencyGoal">DEIN PLAN</span>
+              </div>
+              <div class="emergency-plan-block">
+                <span class="emergency-block-label">DEIN ANKER</span>
+                <blockquote class="emergency-why" id="emergencyWhy">„Ich will Nähe, Energie und Selbstachtung – nicht nur zehn Minuten Reiz.“</blockquote>
+                <p class="emergency-sentence" id="emergencySentence">Trag deinen Satz für den Drang ein. Er hilft dir, im Moment eine klare Wahl zu treffen.</p>
+              </div>
+              <div class="emergency-plan-block">
+                <span class="emergency-block-label">WICHTIGSTER WENN-DANN-PLAN</span>
+                <div class="emergency-ifthen" id="emergencyIfThen"></div>
+                <button type="button" class="text-btn emergency-edit-link" data-goto="tools" data-target="ifThenTool">Wenn-Dann-Plan bearbeiten →</button>
+              </div>
+              <div class="emergency-plan-block">
+                <div class="emergency-plan-head">
+                  <span class="emergency-block-label">DEINE DREI NOTAUSGÄNGE</span>
+                  <button type="button" class="text-btn emergency-edit-link" id="toggleEmergencyExits" aria-expanded="false" aria-controls="emergencyExitsForm">Bearbeiten</button>
+                </div>
+                <ol class="emergency-steps" id="emergencyExitsList"></ol>
+                <form class="emergency-exits-form" id="emergencyExitsForm" hidden>
+                  <label class="emergency-exit-field">
+                    <span aria-hidden="true">01</span>
+                    <input type="text" maxlength="140" data-exit-index="0" autocomplete="off" aria-label="Notausgang 1" placeholder="z. B. Handy in einen anderen Raum legen">
+                  </label>
+                  <label class="emergency-exit-field">
+                    <span aria-hidden="true">02</span>
+                    <input type="text" maxlength="140" data-exit-index="1" autocomplete="off" aria-label="Notausgang 2" placeholder="z. B. zwei Minuten vor die Tür gehen">
+                  </label>
+                  <label class="emergency-exit-field">
+                    <span aria-hidden="true">03</span>
+                    <input type="text" maxlength="140" data-exit-index="2" autocomplete="off" aria-label="Notausgang 3" placeholder="z. B. jemanden anrufen">
+                  </label>
+                  <p class="emergency-save-note">Wird automatisch lokal gespeichert.</p>
+                </form>
+              </div>
+              <div class="emergency-help">
+                <span class="emergency-help-label">Sofort mit jemandem sprechen</span>
+                <div class="emergency-links">
+                  <a href="tel:08001110111">0800 111 0 111</a>
+                  <a href="tel:116117">116117</a>
+                  <a href="tel:112">112</a>
+                </div>
+                <p>Telefonseelsorge: kostenlos, anonym, 24/7. 116117: psychotherapeutische Sprechstunde. 112: akute Gefahr.</p>
+              </div>
+              <button type="button" class="btn btn-on-dark btn-block" data-goto="tools" data-target="anchorTool">Anker anpassen</button>
+            </aside>
+          </div>
+
+          <div class="md-content" id="md-sofort"></div>
+        </section>
+
+        <!-- 05 WERKZEUGE -->
+        <section class="view" id="view-tools" data-panel="tools" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 05 · WERKZEUGE</p>
+            <h1>Mach den Plan <em>zu deinem.</em></h1>
+            <p class="page-lead">Dein Warum, deine Auslöser, deine Wenn-Dann-Pläne: Alles, was du hier einträgst, bleibt lokal in deinem Browser und erscheint direkt in deiner Notfallkarte.</p>
+          </header>
+
+          <div class="tools-stack">
+            <article class="tool-card tool-card--anchor" id="anchorTool" aria-labelledby="anchorToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 01</span>
+                  <h2 id="anchorToolTitle">Dein Werte-Anker</h2>
+                  <p>Ein Satz, der bleibt, wenn der Drang laut wird. Schreibe konkret, was du gewinnen willst – nicht, was du vermeiden willst.</p>
+                </div>
+                <span class="save-status" id="profileStatus">Automatisch gespeichert</span>
+              </div>
+              <div class="anchor-tool-grid">
+                <div class="tool-form">
+                  <div class="field-row field-row--2">
+                    <div class="field">
+                      <label for="profileGoal">Dein Ziel</label>
+                      <div class="segmented" id="goalControl" role="group" aria-label="Ziel auswählen">
+                        <button type="button" data-goal="7 Tage">7 Tage</button>
+                        <button type="button" data-goal="30 Tage" class="is-active">30 Tage</button>
+                        <button type="button" data-goal="Dauerhaft">Dauerhaft</button>
+                        <button type="button" data-goal="Eigener Rahmen">Eigener Rahmen</button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="profileStart">Startdatum</label>
+                      <input type="date" id="profileStart">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="profileWhy">Was will ich wirklich?</label>
+                    <textarea id="profileWhy" rows="2" maxlength="240" placeholder="z. B. Ich will eine ehrliche, liebevolle Beziehung und meine Energie für mein Studium zurück."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="profileVision">Wie sieht mein Leben in 6 Monaten aus, wenn ich dranbleibe?</label>
+                    <textarea id="profileVision" rows="2" maxlength="280" placeholder="z. B. Ich schlafe besser, bin beim Sport dran, date mit Offenheit und fühle mich in meiner Haut wohl."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="profileSentence">Mein Satz für den Drang</label>
+                    <input type="text" id="profileSentence" maxlength="120" placeholder="z. B. Ich wähle jetzt meinen Plan, nicht den Reflex.">
+                  </div>
+                </div>
+                <aside class="mini-emergency" aria-label="Vorschau deiner Notfallkarte">
+                  <div class="mini-emergency-top">
+                    <span class="anchor-label">NOTFALLKARTE · VORSCHAU</span>
+                    <span class="anchor-day" id="previewDay">TAG 1</span>
+                  </div>
+                  <span class="mini-goal" id="previewGoal">Ziel · 30 Tage</span>
+                  <blockquote id="previewWhy">„Ich will Nähe, Energie und Selbstachtung – nicht nur zehn Minuten Reiz.“</blockquote>
+                  <p id="previewVision">Dein Sechs-Monats-Bild erscheint hier.</p>
+                  <div class="mini-sentence" id="previewSentence">„Ich wähle jetzt meinen Plan, nicht den Reflex.“</div>
+                  <div class="mini-orbit" aria-hidden="true"></div>
+                </aside>
+              </div>
+            </article>
+
+            <article class="tool-card" id="ifThenTool" aria-labelledby="ifthenToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 02</span>
+                  <h2 id="ifthenToolTitle">Deine Wenn-Dann-Pläne</h2>
+                  <p>Verbinde deinen wichtigsten Auslöser mit einer konkreten Handlung, die du in unter zehn Minuten schaffst. Die Forschung nennt das Implementierungsabsichten.</p>
+                </div>
+                <button type="button" class="btn btn-mini" id="fillExamples">Beispiele einsetzen</button>
+              </div>
+              <div class="ifthen-list" id="ifThenRows"></div>
+              <p class="tool-footnote">Tipp: Schreibe so konkret wie möglich. „Wenn ich abends allein im Bett liege und das Handy in der Hand habe …“ ist besser als „Wenn ich Lust habe“.</p>
+            </article>
+
+            <article class="tool-card" id="dailyTool" aria-labelledby="dailyToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 03</span>
+                  <h2 id="dailyToolTitle">Tages-Check-in</h2>
+                  <p>Kurz am Ende des Tages: Wie stark war der Drang? Wie hast du geschlafen? Was war schwer – und was hat geholfen? Kein Streak, keine Pflicht. Lücken sind okay.</p>
+                </div>
+                <span class="no-streak-badge">Kein Streak · Lücken okay</span>
+              </div>
+              <div class="daily-grid">
+                <form class="daily-form" id="dailyForm" novalidate>
+                  <div class="daily-sliders">
+                    <div class="daily-slider-group daily-slider-group--urge">
+                      <div class="daily-slider-head">
+                        <label for="dailyUrge">Drangstärke heute</label>
+                        <output for="dailyUrge" id="dailyUrgeValue">0 / 10</output>
+                      </div>
+                      <input type="range" id="dailyUrge" min="0" max="10" step="1" value="0" aria-describedby="dailyUrgeHelp">
+                      <div class="range-labels" id="dailyUrgeHelp"><span>kein Drang</span><span>sehr stark</span></div>
+                    </div>
+                    <div class="daily-slider-group daily-slider-group--sleep">
+                      <div class="daily-slider-head">
+                        <label for="dailySleep">Schlaf</label>
+                        <output for="dailySleep" id="dailySleepValue">3 / 5</output>
+                      </div>
+                      <input type="range" id="dailySleep" min="1" max="5" step="1" value="3" aria-describedby="dailySleepHelp">
+                      <div class="range-labels" id="dailySleepHelp"><span>schlecht</span><span>gut</span></div>
+                    </div>
+                  </div>
+                  <fieldset class="daily-triggers">
+                    <legend>Was war heute schwierig? <span>optional · mehrere möglich</span></legend>
+                    <div class="trigger-chips" id="dailyTriggers"></div>
+                  </fieldset>
+                  <div class="field">
+                    <label for="dailyDifficult">Schwierige Situation</label>
+                    <textarea id="dailyDifficult" rows="2" maxlength="280" placeholder="z. B. Samstagabend allein, Langeweile nach dem Streit."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="dailyHelped">Was hat heute geholfen?</label>
+                    <textarea id="dailyHelped" rows="2" maxlength="280" placeholder="z. B. 20 Minuten rausgehen, Handy auf den Flur, Freund angerufen."></textarea>
+                  </div>
+                  <div class="daily-form-foot">
+                    <button type="submit" class="btn btn-primary" id="dailySaveBtn">Tages-Check speichern</button>
+                    <span class="daily-save-note" id="dailySaveNote">Wird nur lokal gespeichert. Kein Streak.</span>
+                  </div>
+                </form>
+                <div class="daily-history-wrap">
+                  <div class="daily-history-head">
+                    <div>
+                      <h3>Dein Verlauf</h3>
+                      <p>Die letzten Einträge – ohne Wertung, ohne Serie.</p>
+                    </div>
+                    <span class="daily-history-count" id="dailyHistoryCount">0 Einträge</span>
+                  </div>
+                  <div class="daily-insights" id="dailyInsights" aria-live="polite"></div>
+                  <details class="daily-trend" id="dailyTrendWrap">
+                    <summary>30-Tage-Verlauf</summary>
+                    <div class="daily-trend-body" id="dailyTrend" aria-live="polite"></div>
+                  </details>
+                  <div class="daily-history" id="dailyHistory"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="tool-card" id="weeklyTool" aria-labelledby="weeklyToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 04</span>
+                  <h2 id="weeklyToolTitle">Wochen-Check</h2>
+                  <p>Zehn Minuten am Ende der Woche. Kein Urteil, nur Erkenntnis: Was hat getragen? Wo brauchst du mehr Schutz? Deine Tages-Checks helfen dir dabei.</p>
+                </div>
+              </div>
+              <div class="weekly-insights" id="weeklyInsights" aria-live="polite"></div>
+              <div class="weekly-grid">
+                <form class="weekly-form" id="weeklyForm" novalidate>
+                  <div class="field">
+                    <label for="weeklyGood">Was hat diese Woche gut funktioniert?</label>
+                    <textarea id="weeklyGood" rows="2" placeholder="z. B. Der Spaziergang nach der Arbeit und das Handy auf dem Flur."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="weeklyHard">Welche Situation war schwer? Was war der Auslöser?</label>
+                    <textarea id="weeklyHard" rows="2" placeholder="z. B. Samstagnacht allein, nach zwei Bier, Langeweile."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="weeklyChange">Was änderst du in der nächsten Woche?</label>
+                    <textarea id="weeklyChange" rows="2" placeholder="z. B. Kein Alkohol allein zu Hause. Samstagabend fest verplant."></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Wochen-Check speichern</button>
+                </form>
+                <div class="weekly-history-wrap">
+                  <h3>Deine letzten Checks</h3>
+                  <div class="weekly-history" id="weeklyHistory"></div>
+                </div>
+              </div>
+              <section class="weekly-next-step" id="weeklyNextStep" hidden aria-labelledby="weeklyNextTitle">
+                <div class="weekly-next-head">
+                  <div>
+                    <span class="tool-kicker">DEIN NÄCHSTER SCHRITT</span>
+                    <h3 id="weeklyNextTitle">Mach daraus eine konkrete Regel</h3>
+                    <p>Dein Wochen-Check ist gespeichert. Wähle eine Schutzregel für die nächste Woche – du kannst sie danach frei ändern.</p>
+                  </div>
+                  <button type="button" class="text-btn" id="hideWeeklyNextStep">Ausblenden</button>
+                </div>
+                <div class="weekly-next-grid">
+                  <div class="field">
+                    <label for="weeklyRuleWhen">WENN</label>
+                    <input type="text" id="weeklyRuleWhen" maxlength="220" autocomplete="off" placeholder="z. B. ich samstagabends allein zu Hause bin">
+                  </div>
+                  <div class="field">
+                    <label for="weeklyRuleThen">DANN</label>
+                    <input type="text" id="weeklyRuleThen" maxlength="220" autocomplete="off" placeholder="z. B. gehe ich 20 Minuten raus und lasse das Handy liegen">
+                  </div>
+                </div>
+                <div class="weekly-next-actions">
+                  <button type="button" class="btn btn-primary btn-mini" id="saveWeeklyRule">Als Wenn-Dann-Plan speichern</button>
+                  <p class="tool-footnote" id="weeklyRuleHint">Wird in Werkzeug 02 gespeichert, wenn dort ein Platz frei ist.</p>
+                </div>
+              </section>
+            </article>
+
+            <article class="tool-card tool-card--relapse" id="relapseTool" aria-labelledby="relapseToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 05</span>
+                  <h2 id="relapseToolTitle">Rückfall-Check</h2>
+                  <p>Ein Rückfall ist keine Niederlage und kein Beweis gegen dich. Halte kurz fest, was passiert ist, und mache daraus einen Schutz für das nächste Mal. Dein Fortschritt bleibt, wie er ist.</p>
+                </div>
+                <span class="no-streak-badge">Kein Streak · Neustart möglich</span>
+              </div>
+              <form class="relapse-form" id="relapseForm" novalidate>
+                <div class="field">
+                  <label for="relapseWhat">Was ist passiert?</label>
+                  <textarea id="relapseWhat" rows="2" maxlength="280" placeholder="z. B. Ich habe abends im Bett das Handy genommen und war dann im alten Muster."></textarea>
+                </div>
+                <div class="relapse-row">
+                  <div class="field">
+                    <label for="relapseTrigger">Was war der Auslöser?</label>
+                    <input type="text" id="relapseTrigger" maxlength="220" autocomplete="off" placeholder="z. B. abends allein, Langeweile, Handy im Bett">
+                  </div>
+                  <div class="field">
+                    <label for="relapseNext">Was hilft beim nächsten Mal?</label>
+                    <input type="text" id="relapseNext" maxlength="220" autocomplete="off" placeholder="z. B. Handy auf den Flur legen und zehn Seiten lesen">
+                  </div>
+                </div>
+                <div class="relapse-form-foot">
+                  <button type="submit" class="btn btn-primary">Rückfall-Check speichern</button>
+                  <span class="daily-save-note">Bleibt lokal. Dein Fortschritt bleibt unverändert.</span>
+                </div>
+              </form>
+              <div class="relapse-result" id="relapseResult" hidden aria-live="polite">
+                <span class="tool-kicker">NEUSTART HEUTE</span>
+                <h3>Der Check ist gespeichert.</h3>
+                <p>Du musst nichts gutmachen. Ein Rückfall beendet deinen Plan nicht. Wähle jetzt einen kleinen nächsten Schritt.</p>
+                <div class="relapse-result-actions">
+                  <button type="button" class="btn btn-primary btn-mini" id="relapseAddRule">Als Wenn-Dann-Plan übernehmen</button>
+                  <button type="button" class="btn btn-ghost btn-mini" id="relapseCloseResult">Schließen</button>
+                </div>
+                <p class="daily-save-note" id="relapseRuleHint"></p>
+              </div>
+              <p class="tool-footnote relapse-footnote">Wenn dich der Rückfall stark belastet: <button type="button" class="text-btn" data-view="sofort">Sofort-Hilfe öffnen</button> oder Telefonseelsorge <a href="tel:08001110111">0800 111 0 111</a>.</p>
+              <details class="relapse-history" id="relapseHistoryWrap">
+                <summary>Letzte Rückfall-Checks</summary>
+                <div class="relapse-history-list" id="relapseHistory"></div>
+              </details>
+            </article>
+
+            <article class="tool-card" id="reminderTool" aria-labelledby="reminderToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 06</span>
+                  <h2 id="reminderToolTitle">Sanfte Erinnerung</h2>
+                  <p>Lege eine tägliche Erinnerung für deinen Tages-Check in deinen Kalender. Die App sendet keine Benachrichtigungen und keine Daten.</p>
+                </div>
+              </div>
+              <div class="reminder-grid">
+                <div class="reminder-time">
+                  <div class="field">
+                    <label for="reminderTime">Erinnerungszeit</label>
+                    <input type="time" id="reminderTime" value="20:00">
+                  </div>
+                  <p class="tool-footnote">Die Kalenderdatei enthält eine tägliche Erinnerung mit einem kurzen Hinweis. Du kannst sie jederzeit im Kalender ändern oder löschen.</p>
+                </div>
+                <div class="reminder-action">
+                  <p class="reminder-preview" id="reminderPreview">Täglich um 20:00 Uhr</p>
+                  <button type="button" class="btn btn-primary" id="downloadReminder">Kalender-Erinnerung herunterladen (.ics)</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="tool-card" id="urgeLogTool" aria-labelledby="urgeLogToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 07</span>
+                  <h2 id="urgeLogToolTitle">Drang-Protokoll</h2>
+                  <p>Halte kurz fest, wenn ein Drang da war – ohne Rückfall-Etikett. Zeitpunkt, Stärke, Auslöser und was geholfen hat. So siehst du auch dann Fortschritt, wenn nichts passiert ist.</p>
+                </div>
+                <span class="no-streak-badge">Kein Rückfall · Nur Beobachtung</span>
+              </div>
+              <form class="urge-log-form" id="urgeLogForm" novalidate>
+                <div class="urge-log-grid">
+                  <div class="field">
+                    <label for="urgeLogTime">Zeitpunkt</label>
+                    <input type="datetime-local" id="urgeLogTime">
+                  </div>
+                  <div class="daily-slider-group daily-slider-group--urge urge-log-slider">
+                    <div class="daily-slider-head">
+                      <label for="urgeLogStrength">Stärke des Drangs</label>
+                      <output for="urgeLogStrength" id="urgeLogStrengthValue">5 / 10</output>
+                    </div>
+                    <input type="range" id="urgeLogStrength" min="0" max="10" step="1" value="5" aria-describedby="urgeLogStrengthHelp">
+                    <div class="range-labels" id="urgeLogStrengthHelp"><span>kaum da</span><span>sehr stark</span></div>
+                  </div>
+                </div>
+                <div class="relapse-row">
+                  <div class="field">
+                    <label for="urgeLogTrigger">Auslöser</label>
+                    <input type="text" id="urgeLogTrigger" maxlength="220" autocomplete="off" placeholder="z. B. abends allein, Langeweile, Handy im Bett">
+                  </div>
+                  <div class="field">
+                    <label for="urgeLogHelped">Was hat geholfen?</label>
+                    <input type="text" id="urgeLogHelped" maxlength="220" autocomplete="off" placeholder="z. B. rausgehen, duschen, Freund angerufen">
+                  </div>
+                </div>
+                <div class="relapse-form-foot">
+                  <button type="submit" class="btn btn-primary">Drang-Eintrag speichern</button>
+                  <span class="daily-save-note">Bleibt lokal. Kein Rückfall, nur ein Datenpunkt.</span>
+                </div>
+              </form>
+              <details class="relapse-history" id="urgeLogHistoryWrap">
+                <summary>Deine letzten Drang-Einträge</summary>
+                <div class="relapse-history-list" id="urgeLogHistory"></div>
+              </details>
+            </article>
+
+            <article class="tool-card" id="winsTool" aria-labelledby="winsToolTitle">
+              <div class="tool-head">
+                <div>
+                  <span class="tool-kicker">WERKZEUG 08</span>
+                  <h2 id="winsToolTitle">Was hat sich verbessert?</h2>
+                  <p>Sichtbare Fortschritte wirken gegen Scham und Alles-oder-nichts-Denken. Halte fest, was sich verändert hat – auch kleine Dinge.</p>
+                </div>
+                <span class="no-streak-badge">Nur für dich · Lokal</span>
+              </div>
+              <form class="win-form" id="winForm" novalidate>
+                <fieldset class="daily-triggers">
+                  <legend>Was ist besser geworden? <span>optional · mehrere möglich</span></legend>
+                  <div class="trigger-chips" id="winTags"></div>
+                </fieldset>
+                <div class="field">
+                  <label for="winText">Dein Erfolg in einem Satz</label>
+                  <textarea id="winText" rows="2" maxlength="280" placeholder="z. B. Ich schlafe besser durch und greife abends seltener zum Handy."></textarea>
+                </div>
+                <div class="daily-form-foot">
+                  <button type="submit" class="btn btn-primary">Erfolg festhalten</button>
+                  <span class="daily-save-note">Bleibt lokal. Du kannst jederzeit weitere Erfolge ergänzen.</span>
+                </div>
+              </form>
+              <details class="relapse-history" id="winHistoryWrap">
+                <summary>Deine Erfolge</summary>
+                <div class="relapse-history-list win-history-list" id="winHistory"></div>
+              </details>
+            </article>
+          </div>
+
+          <div class="section-divider"><span>Aus dem Plan</span></div>
+          <div class="md-content" id="md-tools"></div>
+        </section>
+
+        <!-- 06 QUELLEN & HILFE -->
+        <section class="view" id="view-sources" data-panel="sources" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 06 · QUELLEN &amp; HILFE</p>
+            <h1>Was die Forschung sagt – <em>und wo du Unterstützung bekommst.</em></h1>
+            <p class="page-lead">Keine Behauptung ohne Quelle. Und keine Quelle ersetzt den Menschen, der dir zuhört, wenn es schwer wird.</p>
+          </header>
+          <div class="help-banner">
+            <div class="help-banner-copy">
+              <span class="help-banner-kicker"><span class="live-dot" aria-hidden="true"></span> WENN ES DIR GERADE SCHLECHT GEHT</span>
+              <p>Du musst nicht allein durch. Rufe an, schreibe oder vereinbare einen Termin – anonym und ohne lange Erklärung.</p>
+            </div>
+            <div class="help-banner-actions">
+              <a class="btn btn-primary" href="tel:08001110111">0800 111 0 111</a>
+              <a class="btn btn-ghost" href="tel:116117">116117</a>
+              <a class="btn btn-ghost" href="tel:112">112</a>
+            </div>
+          </div>
+          <div class="md-content" id="md-sources"></div>
+        </section>
+
+        <!-- 07 AUSSEHEN -->
+        <section class="view" id="view-appearance" data-panel="appearance" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 07 · AUSSEHEN</p>
+            <h1>Dein Bildschirm, <em>dein Rhythmus.</em></h1>
+            <p class="page-lead">Wähle Helligkeit, Farbwelt und Lesbarkeit. Die Vorschau zeigt dir sofort, wie es wirkt. Deine Auswahl bleibt nur auf diesem Gerät gespeichert.</p>
+          </header>
+
+          <div class="appearance-layout">
+            <form class="appearance-controls" id="appearanceForm" novalidate>
+              <article class="tool-card appearance-card">
+                <div class="tool-head">
+                  <div>
+                    <span class="tool-kicker">GRUNDTHEMA</span>
+                    <h2>Hell oder dunkel</h2>
+                    <p>Bestimme die Grundhelligkeit. „System“ folgt der Einstellung deines Geräts.</p>
+                  </div>
+                </div>
+                <div class="appearance-options appearance-options--3" role="radiogroup" aria-label="Helligkeit">
+                  <label class="appearance-option">
+                    <input type="radio" name="appearanceMode" value="light">
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <span class="appearance-option-title">Hell</span>
+                    <span class="appearance-option-desc">Warmer, heller Hintergrund.</span>
+                  </label>
+                  <label class="appearance-option">
+                    <input type="radio" name="appearanceMode" value="dark">
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+                    <span class="appearance-option-title">Dunkel</span>
+                    <span class="appearance-option-desc">Ruhig für den Abend.</span>
+                  </label>
+                  <label class="appearance-option">
+                    <input type="radio" name="appearanceMode" value="system">
+                    <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                    <span class="appearance-option-title">System</span>
+                    <span class="appearance-option-desc">Folgt deinem Gerät.</span>
+                  </label>
+                </div>
+              </article>
+
+              <article class="tool-card appearance-card">
+                <div class="tool-head">
+                  <div>
+                    <span class="tool-kicker">FARBWELT</span>
+                    <h2>Deine Farben</h2>
+                    <p>Ändert Akzentfarben, Buttons und die Tönung dunkler Karten. Hell und Dunkel bleiben erhalten.</p>
+                  </div>
+                </div>
+                <div class="appearance-options appearance-options--4" role="radiogroup" aria-label="Farbwelt">
+                  <label class="appearance-option theme-card theme-card--forest">
+                    <input type="radio" name="colorTheme" value="forest">
+                    <span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="theme-copy"><span class="appearance-option-title">Wald</span><span class="appearance-option-desc">Grün &amp; Limette</span></span>
+                  </label>
+                  <label class="appearance-option theme-card theme-card--ocean">
+                    <input type="radio" name="colorTheme" value="ocean">
+                    <span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="theme-copy"><span class="appearance-option-title">Ozean</span><span class="appearance-option-desc">Blau &amp; Aqua</span></span>
+                  </label>
+                  <label class="appearance-option theme-card theme-card--berry">
+                    <input type="radio" name="colorTheme" value="berry">
+                    <span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="theme-copy"><span class="appearance-option-title">Beere</span><span class="appearance-option-desc">Pflaume &amp; Rosé</span></span>
+                  </label>
+                  <label class="appearance-option theme-card theme-card--copper">
+                    <input type="radio" name="colorTheme" value="copper">
+                    <span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="theme-copy"><span class="appearance-option-title">Kupfer</span><span class="appearance-option-desc">Braun &amp; Sand</span></span>
+                  </label>
+                </div>
+              </article>
+
+              <article class="tool-card appearance-card">
+                <div class="tool-head">
+                  <div>
+                    <span class="tool-kicker">LESBARKEIT &amp; BEWEGUNG</span>
+                    <h2>Mehr Komfort</h2>
+                    <p>Feinjustiere Schrift, Kontrast und Bewegung. Alle Änderungen wirken sofort und bleiben lokal.</p>
+                  </div>
+                </div>
+
+                <div class="appearance-row">
+                  <div class="appearance-row-copy">
+                    <strong>Schriftart</strong>
+                    <span>Standard für die Oberfläche oder Serifen für längere Texte.</span>
+                  </div>
+                  <div class="appearance-segment appearance-row-control" role="radiogroup" aria-label="Schriftart">
+                    <label><input type="radio" name="appearanceFont" value="sans"><span>Standard</span></label>
+                    <label><input type="radio" name="appearanceFont" value="reading"><span>Serifen</span></label>
+                  </div>
+                </div>
+
+                <div class="appearance-row">
+                  <div class="appearance-row-copy">
+                    <strong>Lesegröße</strong>
+                    <span>Größer für lange Texte, kleiner für mehr Überblick.</span>
+                  </div>
+                  <div class="appearance-segment appearance-row-control" role="radiogroup" aria-label="Lesegröße">
+                    <label><input type="radio" name="appearanceFontSize" value="small"><span>Klein</span></label>
+                    <label><input type="radio" name="appearanceFontSize" value="normal"><span>Standard</span></label>
+                    <label><input type="radio" name="appearanceFontSize" value="large"><span>Groß</span></label>
+                  </div>
+                </div>
+
+                <div class="appearance-row">
+                  <div class="appearance-row-copy">
+                    <strong>Kontrast</strong>
+                    <span>Mehr Abstand zwischen Text und Hintergrund.</span>
+                  </div>
+                  <div class="appearance-segment appearance-row-control" role="radiogroup" aria-label="Kontrast">
+                    <label><input type="radio" name="appearanceContrast" value="normal"><span>Standard</span></label>
+                    <label><input type="radio" name="appearanceContrast" value="high"><span>Erhöht</span></label>
+                  </div>
+                </div>
+
+                <div class="appearance-row">
+                  <div class="appearance-row-copy">
+                    <strong>Bewegung</strong>
+                    <span>„Ruhig“ schaltet Animationen und weiches Scrollen aus.</span>
+                  </div>
+                  <div class="appearance-segment appearance-row-control" role="radiogroup" aria-label="Bewegung">
+                    <label><input type="radio" name="appearanceMotion" value="normal"><span>Normal</span></label>
+                    <label><input type="radio" name="appearanceMotion" value="reduced"><span>Ruhig</span></label>
+                  </div>
+                </div>
+
+                <div class="appearance-row appearance-row--switch">
+                  <label class="appearance-switch" for="appearanceCalm">
+                    <span class="appearance-row-copy">
+                      <strong>Ruhige Optik</strong>
+                      <span>Blendet dekorative Kreise, Wellen und Farbverläufe aus.</span>
+                    </span>
+                    <input type="checkbox" id="appearanceCalm">
+                    <span class="appearance-switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+
+                <div class="appearance-row appearance-row--switch">
+                  <label class="appearance-switch" for="appearanceTimerFeedback">
+                    <span class="appearance-row-copy">
+                      <strong>Signal am Timer-Ende</strong>
+                      <span>Vibriert oder spielt einen leisen Ton, wenn die 90 Sekunden vorbei sind. Standardmäßig aus.</span>
+                    </span>
+                    <input type="checkbox" id="appearanceTimerFeedback">
+                    <span class="appearance-switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+
+                <div class="appearance-actions">
+                  <p>Deine Auswahl wird nur in diesem Browser gespeichert.</p>
+                  <button type="button" class="btn btn-ghost" id="resetAppearance">Standard wiederherstellen</button>
+                </div>
+              </article>
+            </form>
+
+            <aside class="tool-card appearance-preview" aria-label="Vorschau deines Themes">
+              <div class="appearance-preview-head">
+                <span class="tool-kicker">VORSCHAU</span>
+                <span class="appearance-preview-label" id="appearancePreviewLabel">Hell · Wald</span>
+              </div>
+              <div class="appearance-preview-card">
+                <span class="anchor-label">DEIN ANKER</span>
+                <blockquote id="appearancePreviewQuote">„Ich wähle jetzt meinen Plan, nicht den Reflex.“</blockquote>
+                <p>Kleine Schritte zählen. Dein Fortschritt bleibt auf diesem Gerät.</p>
+                <div class="appearance-preview-actions">
+                  <span class="btn btn-lime">Beispiel</span>
+                  <span class="appearance-preview-chip">Tag 1</span>
+                </div>
+              </div>
+              <div class="appearance-preview-paper">
+                <strong>So liest sich dein Plan</strong>
+                <p>Ein klarer Satz, ein ruhiger Hintergrund und genug Kontrast für lange Abende.</p>
+                <div class="appearance-preview-bar" aria-hidden="true"><span></span></div>
+              </div>
+              <p class="appearance-preview-note">Die Vorschau nutzt dieselben Farben und Schriften wie die App. Alles bleibt lokal in deinem Browser.</p>
+            </aside>
+          </div>
+
+          <section class="data-card" id="dataTool" aria-labelledby="dataToolTitle">
+            <div class="tool-head">
+              <div>
+                <span class="tool-kicker">DEINE DATEN</span>
+                <h2 id="dataToolTitle">Sicherung und Umzug</h2>
+                <p>Alle Einträge liegen nur in diesem Browser. Lade regelmäßig eine Sicherungsdatei herunter, damit du sie bei einem Gerätewechsel oder gelöschten Browserdaten wieder einlesen kannst. Die Datei bleibt auf deinem Gerät.</p>
+              </div>
+              <span class="no-streak-badge">Bleibt lokal</span>
+            </div>
+            <div class="data-actions">
+              <button type="button" class="btn btn-primary" id="exportBackup">Sicherung herunterladen</button>
+              <button type="button" class="btn btn-ghost" id="importMergeBtn">Sicherung zusammenführen</button>
+              <button type="button" class="btn btn-ghost" id="importReplaceBtn">Sicherung ersetzen</button>
+              <input type="file" id="backupInput" accept=".json,application/json" hidden>
+            </div>
+            <p class="tool-footnote" id="backupHint">„Zusammenführen“ ergänzt fehlende Einträge, deine vorhandenen bleiben. „Ersetzen“ überschreibt alle lokalen Daten mit der Sicherung.</p>
+          </section>
+        </section>
+
+        <!-- 08 DIE IDEE -->
+        <section class="view" id="view-idea" data-panel="idea" hidden>
+          <header class="page-head">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> 08 · DIE IDEE</p>
+            <h1>Der Gedanke hinter <em>AUSWEG.</em></h1>
+            <p class="page-lead">AUSWEG ist kein Verbotsplan und keine Prüfung. Die App gibt dir einen klaren Rahmen für den Moment, in dem dein Kopf den schnellen Weg will. Hier steht Schritt für Schritt, warum jeder Teil so gebaut ist – und wie alles zusammenspielt.</p>
+          </header>
+
+          <section class="idea-summary" aria-labelledby="ideaSummaryTitle">
+            <span class="tool-kicker">DER GEDANKE IN EINEM SATZ</span>
+            <h2 id="ideaSummaryTitle">Nicht deine Willenskraft soll gewinnen. Sondern dein vorbereiteter Plan.</h2>
+            <p>AUSWEG beginnt mit einer einfachen Beobachtung: Zwischen einem Reiz und deiner Reaktion liegt ein Moment. Ohne Vorbereitung entscheidet in diesem Moment der schnellste Weg – meist der alte Reflex. Mit einem klaren Plan entscheidest du neu. Die App sammelt dafür alles an einem Ort: Wissen, deine Werte, vorbereitete Wenn-Dann-Regeln, kurze Werkzeuge für den Alltag und einen Notfallplan für den Drang.</p>
+            <div class="idea-flow" aria-label="Die Lücke zwischen Reiz und Handlung">
+              <span>Reiz</span><i aria-hidden="true">→</i>
+              <span>Drang</span><i aria-hidden="true">→</i>
+              <span class="idea-flow-gap">die Lücke</span><i aria-hidden="true">→</i>
+              <span>dein Plan</span><i aria-hidden="true">→</i>
+              <span>neue Handlung</span>
+            </div>
+          </section>
+
+          <nav class="idea-toc" aria-label="Die Erklärung in zehn Schritten">
+            <span class="idea-toc-label">DIE ERKLÄRUNG IN 10 SCHRITTEN</span>
+            <div class="idea-toc-grid">
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-1"><span>01</span> Warum es AUSWEG gibt</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-2"><span>02</span> Verstehen statt verurteilen</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-3"><span>03</span> Dein Anker gibt die Richtung</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-4"><span>04</span> Wenn-Dann: vorher entscheiden</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-5"><span>05</span> Die Umgebung mitplanen</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-6"><span>06</span> Den Drang überleben</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-7"><span>07</span> Täglich kurz hinschauen</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-8"><span>08</span> Wöchentlich steuern</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-9"><span>09</span> Ein Rückfall ist ein Datenpunkt</button>
+              <button type="button" class="idea-toc-item" data-scroll-to="idea-step-10"><span>10</span> Lokal, ruhig, ohne Druck</button>
+            </div>
+          </nav>
+
+          <div class="idea-steps">
+            <article class="idea-step" id="idea-step-1">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">01</span>
+                <div>
+                  <span class="tool-kicker">DER AUSGANGSPUNKT</span>
+                  <h2>Warum es AUSWEG gibt</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Am Anfang steht kein moralisches Urteil. Sexualität ist normal. Das Ziel ist nicht, dich für deinen Trieb zu beschämen. Das Ziel ist ein Umgang damit, der zu deinem Leben, deinen Werten und deinen Beziehungen passt.</p>
+                <p>Pornografie ist dafür ein besonderer Fall: Sie liefert in Sekunden einen starken Reiz und verlangt fast nichts. Dein Gehirn lernt dabei: <strong>schnell, einfach, sofort.</strong> Der Preis danach – Scham, Leere, verlorene Zeit – kommt später. Wer nur mit Willenskraft dagegen angeht, verliert oft, weil Willenskraft endlich ist.</p>
+                <p>AUSWEG setzt deshalb nicht auf Druck, sondern auf einen Rahmen: Regeln, die vorher feststehen, kleine Schritte, die sofort machbar sind, und einen Plan für den schweren Moment. Der Name ist wörtlich gemeint. Du sollst einen Weg aus dem alten Muster finden – nicht dich selbst bekämpfen.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Der Überblick zeigt den Leitsatz, deinen Anker, deine nächste offene Aufgabe und beim ersten Start eine kurze Checkliste.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-view="overview">Zum Überblick →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-2">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">02</span>
+                <div>
+                  <span class="tool-kicker">DER BLICK DAHINTER</span>
+                  <h2>Verstehen statt verurteilen</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Der Bereich <strong>Verstehen</strong> erklärt, was im Moment passiert. Ein schneller Belohnungsreiz macht die sofortige Erleichterung attraktiver als eine spätere Belohnung. Ein Drang ist eine Welle: Er steigt an, wird unangenehm und fällt wieder. Und eine Gewohnheit läuft in einer Schleife: <strong>Auslöser → Drang → Handlung → kurze Erleichterung → Scham oder Leere.</strong></p>
+                <p>Scham ist dabei kein guter Verbündeter. Sie erhöht den Druck und macht den Drang oft größer. Deshalb heißt die erste Regel: beobachten statt beschimpfen. Der Plan sagt auch offen, wie stark die Forschung ist. Manche Befunde sind gut abgesichert, andere vorläufig. Die App verspricht keine Wunder und tut nicht so, als wäre alles bewiesen.</p>
+                <p>Verstehen ist trotzdem kein Selbstzweck. Es zeigt dir, wo du ansetzen kannst: Auslöser ändern, den Drang überleben, deine Werte erinnern, Ersatz aufbauen und bei starkem Leidensdruck Hilfe holen.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Im Bereich Verstehen stehen die Mechanismen. Unter Quellen &amp; Hilfe findest du Studien, Einordnung und Hilfeangebote.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-view="understand">Verstehen öffnen →</button>
+                  <button type="button" class="text-btn" data-view="sources">Quellen &amp; Hilfe →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-3">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">03</span>
+                <div>
+                  <span class="tool-kicker">DIE RICHTUNG</span>
+                  <h2>Dein Anker gibt die Richtung</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Willenskraft sagt: „Ich darf nicht.“ Werte sagen: „Dafür tue ich es.“ Das ist ein großer Unterschied. Wenn du nur gegen etwas kämpfst, bleibt dein Kopf bei dem, was du vermeiden willst. Ein Werte-Anker richtet deinen Blick auf das, was du gewinnen willst: Nähe, Energie, Selbstachtung, eine ehrliche Beziehung, Fokus fürs Studium oder deinen Beruf.</p>
+                <p>Die Forschung dazu kommt aus der <strong>Akzeptanz- und Commitment-Therapie (ACT)</strong>. Kurz gesagt: Gefühle und Dränge akzeptieren, ohne ihnen automatisch zu folgen, und sich an eigenen Werten ausrichten. In einer kleinen Studie mit 28 Männern mit problematischem Pornokonsum sank der Konsum in der ACT-Gruppe deutlich stärker als in der Wartegruppe. Die Stichprobe ist klein. Sie stützt den Gedanken, ersetzt aber keine Behandlung.</p>
+                <p>In AUSWEG beantwortest du drei Fragen: Was will ich wirklich? Wie sieht mein Leben in sechs Monaten aus, wenn ich dranbleibe? Welcher kurze Satz hilft mir im Drang? Dein Anker erscheint im Überblick, in der Sofort-Hilfe und in der Notfallkarten-Vorschau der Werkzeuge. So musst du ihn im Drang nicht suchen.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Werkzeug 01 – Dein Werte-Anker. Dein Warum und dein Satz für den Drang erscheinen direkt in deiner Notfallkarte.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-goto="tools" data-target="anchorTool">Anker bearbeiten →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-4">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">04</span>
+                <div>
+                  <span class="tool-kicker">DIE VORBEREITETE ENTSCHEIDUNG</span>
+                  <h2>Wenn-Dann: vorher entscheiden</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Der wichtigste praktische Teil von AUSWEG sind Wenn-Dann-Pläne. Die Forschung nennt sie <strong>Implementierungsabsichten</strong>: Du legst vorher fest, was du in einer konkreten Situation tust. „Wenn [Auslöser], dann [Handlung].“ Zum Beispiel: „Wenn ich abends allein im Bett liege und das Handy in der Hand habe, dann lege ich das Handy auf den Flur und lese zehn Seiten.“</p>
+                <p>Der Auslöser muss erkennbar sein. Die Handlung muss klein und in unter zehn Minuten machbar sein. Der Vorteil: Im Drang musst du nicht mehr überlegen. Du hast die Entscheidung schon getroffen.</p>
+                <p>AUSWEG hat drei Plätze für deine drei wichtigsten Auslöser. Der erste vollständige Plan gilt als dein wichtigster Schutz und erscheint automatisch im Notfallplan. Auch dein Wochen-Check und der Rückfall-Check können eine neue Erkenntnis direkt in einen Wenn-Dann-Plan umwandeln. Wenn du zögerst, hilft dir ein Beispiel-Knopf. Wichtig: Der Plan ist ein Anfang, kein Gesetz. Du darfst eine Regel ändern, wenn eine Handlung nicht funktioniert.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Werkzeug 02 – Deine Wenn-Dann-Pläne. Der wichtigste Plan erscheint auch im Tages-Fokus und in der Sofort-Hilfe.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-goto="tools" data-target="ifThenTool">Wenn-Dann-Pläne öffnen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-5">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">05</span>
+                <div>
+                  <span class="tool-kicker">DER RAHMEN</span>
+                  <h2>Die Umgebung mitplanen</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>AUSWEG behandelt den Drang nicht nur als inneres Problem. Ein großer Teil des alten Musters liegt in der Umgebung: Handy im Bett, Langeweile am Abend, Stress nach der Arbeit, Alkohol, ein bestimmtes Zimmer. Das sind keine moralischen Fehler, sondern Auslöser.</p>
+                <p>Deshalb gilt: <strong>Ändere nicht nur die Handlung. Ändere den Auslöser und die Umgebung.</strong> Konkret heißt das: Reibung erhöhen und Ersatz schaffen. Reibung heißt: gespeicherte Inhalte löschen, Blocker einrichten, das Handy aus dem Schlafzimmer nehmen, Trigger-Konten entfolgen. Ersatz heißt: neue Routinen füllen die Lücke – spazieren gehen, Sport, Freunde treffen, schlafen, ein eigenes Projekt.</p>
+                <p>Der 7-Tage-Startplan beginnt mit Aufräumen und einem Spaziergang ohne Handy. Danach folgen Phasen: erst Sicherheit und Klarheit, dann Werte und Ersatz, dann Verbindung und Stabilität, schließlich Alltag und Rückfallprävention. Du musst nicht alles gleichzeitig machen. Ein kleiner Schritt, der heute passiert, ist besser als ein perfekter Plan für Montag.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Im Bereich Dein Plan findest du die vier Phasen und den 7-Tage-Startplan mit abhakbaren Aufgaben.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-view="plan">Dein Plan öffnen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-6">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">06</span>
+                <div>
+                  <span class="tool-kicker">DER SCHWERE MOMENT</span>
+                  <h2>Den Drang überleben</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Ein Drang ist unangenehm, aber er ist keine Verpflichtung. Er steigt an und fällt wieder. <strong>Urge Surfing</strong> bedeutet: Du beobachtest den Drang wie eine Welle, ohne ihm zu folgen und ohne ihn zu bekämpfen. Genau dafür gibt es die Sofort-Hilfe.</p>
+                <p>Die 90-Sekunden-Leiter führt dich durch fünf Schritte: stoppen und Abstand gewinnen, atmen und den Drang benennen, deinen Anker erinnern, den Moment mit einer 10-Minuten-Aktion unterbrechen und neu entscheiden. Der Timer läuft 90 Sekunden. Er ist keine Garantie, dass der Drang ganz verschwindet. Er gibt dir Zeit, damit die Welle nicht deine Entscheidung trifft. Danach hilft eine konkrete Handlung: rausgehen, kaltes Wasser, Liegestütze, jemanden anrufen, das Handy weglegen.</p>
+                <p>Die drei Notausgänge sind deine persönlichen Ventile – zum Beispiel körperlich, sozial oder gedanklich. Im persönlichen Notfallplan stehen die drei Dinge, die im Drang zählen: dein Anker, dein wichtigster Wenn-Dann-Plan und deine drei Notausgänge. Die Notausgänge kannst du anpassen. Die Notrufnummern bleiben sichtbar, falls du sofort mit jemandem sprechen musst.</p>
+                <p>Wenn du den Timer genutzt hast, kannst du den Drang danach direkt festhalten. Zeitpunkt und deine gewählte 10-Minuten-Aktion sind schon eingetragen, nur Stärke und Auslöser fehlen. Ob der Timer am Ende vibriert oder leise klingt, stellst du unter Aussehen ein. Standardmäßig ist das Signal aus.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Sofort-Hilfe mit 90-Sekunden-Timer, 10-Minuten-Aktionen und deinem persönlichen Notfallplan.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-view="sofort">Sofort-Hilfe öffnen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-7">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">07</span>
+                <div>
+                  <span class="tool-kicker">DAS BEOBACHTEN</span>
+                  <h2>Täglich kurz hinschauen</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Veränderung passiert nicht nur in den schweren Momenten, sondern auch in der Beobachtung danach. Der Tages-Check-in ist deshalb kurz und ohne Pflicht. Du hältst fest, wie stark der Drang war, wie du geschlafen hast, welche Situation schwierig war und was geholfen hat. Optional setzt du Auslöser-Tags wie „abends“, „allein“, „müde“, „gestresst“, „Langeweile“ oder „Handy in der Hand“.</p>
+                <p>Mit der Zeit werden Muster sichtbar. Vielleicht merkst du, dass die schwierigen Momente selten zufällig kommen, sondern nach bestimmten Situationen oder Auslösern. <strong>Es gibt keinen Streak, keine Serie und keine Bestrafung.</strong> Lücken sind erlaubt. Ein vergessener Tag bedeutet nicht, dass dein Plan gescheitert ist. Druck und Scham erhöhen das Risiko für altes Verhalten; eine ruhige, ehrliche Beobachtung hilft dir mehr.</p>
+                <p>Ab drei Tages-Checks zeigt dir der Verlauf eine kurze Auswertung der letzten sieben Tage: die häufigsten Auslöser und den Durchschnitt von Drang und Schlaf. Bei weniger Einträgen steht dort bewusst nur „noch zu wenig Daten“. Das ist eine Beobachtung, keine Diagnose. Im einklappbaren 30-Tage-Verlauf siehst du zusätzlich die letzten 30 Tage als einfache Balken und die häufigsten Auslöser über diesen Zeitraum.</p>
+                <p>Manchmal ist ein Drang da, ohne dass etwas passiert. Für diese Momente gibt es das Drang-Protokoll: Du hältst Zeitpunkt, Stärke, Auslöser und was geholfen hat fest – ohne Rückfall-Etikett. So siehst du auch dann Fortschritt, wenn nichts passiert ist.</p>
+                <p>Auch das Gegenteil ist wichtig: Was hat sich verbessert? In Werkzeug 08 hältst du Erfolge fest – etwa besseren Schlaf, mehr Fokus oder ruhigere Abende. Dein letzter Erfolg erscheint im Überblick und erinnert dich daran, warum sich der Aufwand lohnt.</p>
+                <p>Wenn du möchtest, erinnert dich dein Kalender an den Tages-Check. Die App selbst schickt keine Benachrichtigungen. Du wählst eine Uhrzeit und lädst eine Kalenderdatei herunter, die du jederzeit ändern oder löschen kannst.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Werkzeug 03 – Tages-Check-in, Werkzeug 06 – Sanfte Erinnerung, Werkzeug 07 – Drang-Protokoll und Werkzeug 08 – Erfolge.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-goto="tools" data-target="dailyTool">Tages-Check öffnen →</button>
+                  <button type="button" class="text-btn" data-goto="tools" data-target="urgeLogTool">Drang-Protokoll öffnen →</button>
+                  <button type="button" class="text-btn" data-goto="tools" data-target="winsTool">Erfolge öffnen →</button>
+                  <button type="button" class="text-btn" data-goto="tools" data-target="reminderTool">Erinnerung stellen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-8">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">08</span>
+                <div>
+                  <span class="tool-kicker">DIE RICHTUNG ANPASSEN</span>
+                  <h2>Wöchentlich steuern</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Tages-Checks zeigen einzelne Momente. Der Wochen-Check macht daraus eine Richtung. Einmal pro Woche nimmst du dir zehn Minuten und beantwortest drei Fragen: Was hat gut funktioniert? Welche Situation war schwer, und was war der Auslöser? Was änderst du in der nächsten Woche?</p>
+                <p>Die App fasst dafür deine Tages-Checks der letzten sieben Tage als kurze Erkenntnisse zusammen. Du kannst die Zusammenfassung in die Felder übernehmen und frei anpassen. Der wichtigste Teil kommt danach: Aus dem Wochen-Check wird ein konkreter nächster Schritt. AUSWEG schlägt dir vor, eine Schutzregel als Wenn-Dann-Plan zu formulieren – vorausgefüllt aus deiner schweren Situation und deiner Änderung.</p>
+                <p>So bleibt der Wochen-Check nicht bei guten Vorsätzen stehen. Er endet in einer Regel, die in der nächsten Woche greifen kann und die du in Werkzeug 02 weiterbearbeiten kannst. Wenn alle drei Wenn-Dann-Plätze belegt sind, überschreibt die App keinen alten Plan. Sie sagt dir stattdessen, dass du sie in Werkzeug 02 anpassen sollst.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Werkzeug 04 – Wochen-Check mit Zusammenfassung deiner Tages-Checks und dem nächsten konkreten Schritt.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-goto="tools" data-target="weeklyTool">Wochen-Check öffnen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-9">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">09</span>
+                <div>
+                  <span class="tool-kicker">DER NEUSTART</span>
+                  <h2>Ein Rückfall ist ein Datenpunkt</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>Ein Rückfall ist kein Beweis, dass du versagt hast. Er ist ein Datenpunkt. Wichtig ist nicht, wie du dich beschimpfst, sondern was du in den nächsten zehn Minuten tust und was du für das nächste Mal lernst.</p>
+                <p>Der Rückfall-Check fragt ohne Urteil: Was ist passiert? Was war der Auslöser? Was hilft beim nächsten Mal? Das Ergebnis heißt bewusst <strong>„Neustart heute“</strong>. Dein Aufgabenfortschritt bleibt unverändert. Du musst nichts gutmachen und nicht bei null anfangen. Wenn du willst, übernimmst du den Auslöser und den nächsten Schritt direkt als Wenn-Dann-Plan. So wird aus dem Rückfall eine neue Regel. Kommt derselbe Auslöser öfter vor, weist dich AUSWEG nach dem Speichern darauf hin und bietet dir eine passende Wenn-Dann-Regel an.</p>
+                <p>Wenn Rückfälle oft passieren, ist das kein Zeichen von Schwäche. Es ist ein Zeichen, dass du mehr Unterstützung brauchst – zum Beispiel durch ein Gespräch, eine Beratung oder eine Therapie. Die Wege dazu stehen unter Quellen &amp; Hilfe.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Werkzeug 05 – Rückfall-Check. Dein bisheriger Verlauf bleibt dabei erhalten.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-goto="tools" data-target="relapseTool">Rückfall-Check öffnen →</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="idea-step" id="idea-step-10">
+              <div class="idea-step-head">
+                <span class="idea-step-num" aria-hidden="true">10</span>
+                <div>
+                  <span class="tool-kicker">DIE HALTUNG DER APP</span>
+                  <h2>Lokal, ruhig, ohne Druck</h2>
+                </div>
+              </div>
+              <div class="idea-step-body">
+                <p>AUSWEG ist bewusst so gebaut, dass die App dich nicht überwacht und nicht unter Druck setzt. Alles, was du einträgst – Anker, Wenn-Dann-Pläne, Notfallplan, Tages-Checks, Drang-Einträge, Erfolge, Wochen-Checks, Rückfall-Checks und Erinnerungszeit – bleibt auf diesem Gerät. Es gibt kein Konto, kein Backend, keine Werbung und keine Übertragung deiner Einträge. Nur die Versionsprüfung fragt höchstens einmal täglich bei GitHub nach, ob es eine neue Version gibt.</p>
+                <p>Die Seite funktioniert nach dem ersten Laden auch offline; die Schriften liegen auf dem Gerät. Die Erinnerung ist eine Kalenderdatei, die du selbst herunterlädst – die App sendet keine Push-Nachrichten. Unter Deine Daten kannst du eine Sicherungsdatei herunterladen und bei Bedarf wieder einlesen. Auch das Aussehen ist Teil des Gedankens: ruhige Farben, gut lesbare Schriften, Hell und Dunkel und weniger Bewegung auf Wunsch. Ein ruhiger Bildschirm soll dich im Drang nicht zusätzlich reizen.</p>
+                <p>Und noch ein wichtiger Punkt: AUSWEG ist eine Selbsthilfe-App und keine medizinische Beratung oder Therapie. Sie kann dir helfen, deinen Plan zu ordnen und dranzubleiben. Bei starkem Leidensdruck oder akuter Gefahr brauchst du Menschen und professionelle Hilfe. Die Telefonseelsorge ist unter <a href="tel:08001110111">0800 111 0 111</a> kostenlos, anonym und rund um die Uhr erreichbar. In akuter Gefahr gilt der Notruf <a href="tel:112">112</a>.</p>
+              </div>
+              <div class="idea-where">
+                <div class="idea-where-copy">
+                  <span class="idea-where-label">WO DU ES FINDEST</span>
+                  <p class="idea-where-text">Unter Quellen &amp; Hilfe findest du Studien, Einordnung und Beratungsstellen. Unter Aussehen passt du die Oberfläche an.</p>
+                </div>
+                <div class="idea-where-actions">
+                  <button type="button" class="text-btn" data-view="sources">Quellen &amp; Hilfe öffnen →</button>
+                  <button type="button" class="text-btn" data-view="appearance">Aussehen öffnen →</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <section class="idea-start" aria-labelledby="ideaStartTitle">
+            <span class="tool-kicker">SO STARTEST DU</span>
+            <h2 id="ideaStartTitle">In zehn Minuten bereit.</h2>
+            <p>Du musst nicht alle zehn Schritte sofort anwenden. Für den Anfang reichen fünf kleine Handlungen. Alles Weitere wächst mit der Zeit.</p>
+            <ol class="idea-start-list">
+              <li><strong>Ziel wählen:</strong> 7 Tage, 30 Tage, dauerhaft oder ein eigener Rahmen.</li>
+              <li><strong>Warum aufschreiben:</strong> Ein Satz darüber, was du gewinnen willst.</li>
+              <li><strong>Einen Wenn-Dann-Plan schreiben:</strong> Dein wichtigster Auslöser plus eine kleine Handlung.</li>
+              <li><strong>Notfallplan prüfen:</strong> Anker, Wenn-Dann-Plan und drei Notausgänge in der Sofort-Hilfe.</li>
+              <li><strong>Erinnerung stellen:</strong> Eine Uhrzeit für den Tages-Check in deinen Kalender legen.</li>
+            </ol>
+            <div class="idea-start-actions">
+              <button type="button" class="btn btn-primary" data-goto="plan" data-target="tag-1">Mit Tag 1 beginnen</button>
+              <button type="button" class="btn btn-ghost" data-view="tools">Werkzeuge öffnen</button>
+              <button type="button" class="btn btn-ghost" data-view="sofort">Sofort-Hilfe öffnen</button>
+            </div>
+          </section>
+
+          <p class="idea-note"><strong>Wenn du nur eine Sache mitnimmst:</strong> Du brauchst keine perfekte Willenskraft. Du brauchst einen klaren Plan für den Moment – und Menschen, die du bei Bedarf um Hilfe bitten kannst. AUSWEG ist keine medizinische Beratung und ersetzt keine Therapie.</p>
+        </section>
+
+        <footer class="site-footer">
+          <div>
+            <span class="footer-brand">AUSWEG</span>
+            <span class="footer-copy">Dein Plan. Bleibt auf deinem Gerät.</span>
+          </div>
+          <div class="footer-links">
+            <button type="button" class="text-btn" id="openEditorFooter">plan.md bearbeiten</button>
+            <span>Keine medizinische Beratung.</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor-overlay" id="editorOverlay" hidden>
+    <div class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle" aria-describedby="editorHint">
+      <header class="editor-head">
+        <div>
+          <p class="editor-kicker">PLAN BEARBEITEN</p>
+          <h2 id="editorTitle">plan.md</h2>
+        </div>
+        <button type="button" class="icon-btn icon-btn--dark" id="closeEditor" aria-label="Editor schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="editor-toolbar">
+        <p class="editor-hint" id="editorHint">Bearbeite den Plan direkt. Die Überschriften <code>## Überblick</code>, <code>## Verstehen</code>, <code>## Dein Plan</code>, <code>## Sofort-Hilfe</code>, <code>## Werkzeuge</code> und <code>## Quellen &amp; Hilfe</code> steuern die Bereiche. Aufgaben mit <code>- [ ]</code> werden zu Checkboxen.</p>
+        <div class="editor-tools">
+          <button type="button" class="btn btn-editor" id="importPlanBtn">Datei öffnen</button>
+          <input type="file" id="importPlanInput" accept=".md,.markdown,text/markdown,text/plain" hidden>
+          <button type="button" class="btn btn-editor" id="downloadPlanBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Herunterladen
+          </button>
+          <button type="button" class="btn btn-editor" id="saveFileBtn">In Datei speichern</button>
+        </div>
+      </div>
+      <div class="editor-body">
+        <textarea id="editorText" spellcheck="false" aria-label="Inhalt von plan.md"></textarea>
+      </div>
+      <footer class="editor-foot">
+        <div class="editor-meta">
+          <button type="button" class="btn btn-editor-danger" id="resetPlanBtn">Original wiederherstellen</button>
+          <span id="editorMeta">0 Zeichen</span>
+        </div>
+        <div class="editor-actions">
+          <button type="button" class="btn btn-editor" id="cancelEditor">Abbrechen</button>
+          <button type="button" class="btn btn-lime" id="applyEditor">Übernehmen</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+    <p id="updateBannerText">Eine neue Version von AUSWEG ist verfügbar.</p>
+    <div class="update-banner-actions">
+      <button type="button" class="btn btn-lime btn-mini" id="updateBannerAction">Neu laden</button>
+      <button type="button" class="btn btn-on-dark btn-mini" id="updateBannerClose">Später</button>
+      <a class="update-banner-link" id="updateBannerLink" href="#" target="_blank" rel="noopener" hidden>Release-Seite öffnen ↗</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

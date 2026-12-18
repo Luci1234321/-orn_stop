@@ -1,0 +1,136 @@
+# AUSWEG
+
+Ein klarer, evidenzgeprüfter Plan, um Pornokonsum zu stoppen oder deutlich zu reduzieren – als bearbeitbare Markdown-Datei, lokale Web-App und Android-App.
+
+## Starten
+
+Voraussetzung: Node.js (Version 18 oder neuer). Für die Web-App sind keine Pakete zu installieren.
+
+```bash
+npm start
+```
+
+Dann im Browser öffnen: <http://127.0.0.1:4173>
+
+## Offline nutzen
+
+Nach dem ersten Laden speichert der Browser die Oberfläche und den Plan lokal. Danach funktioniert die App auch ohne Netzwerk. Die Schriften liegen lokal in `fonts/`; es werden keine externen Schriften geladen. Wenn dein Browser eine Installation anbietet, kannst du AUSWEG auch als App ablegen.
+
+## Den Plan anpassen
+
+Es gibt zwei Wege:
+
+1. **Direkt in der Datei:** Bearbeite `plan.md` mit einem Texteditor und lade die Seite neu.
+2. **In der Oberfläche:** Klicke auf **„Plan bearbeiten“**. Dort kannst du den Markdown-Text ändern, eine `.md`-Datei öffnen, herunterladen oder direkt in eine Datei speichern. Mit **„Übernehmen“** wird der Plan sofort neu dargestellt.
+
+Die Überschriften auf Ebene 2 steuern die Bereiche:
+
+- `## Überblick`
+- `## Verstehen`
+- `## Dein Plan`
+- `## Sofort-Hilfe`
+- `## Werkzeuge`
+- `## Quellen & Hilfe`
+
+Aufgaben mit `- [ ]` werden in der Oberfläche zu abhakbaren Checkboxen. Neue Aufgaben und Absätze erscheinen automatisch. Weitere `##`-Überschriften werden zusätzlich im Überblick angezeigt.
+
+## Was wo gespeichert wird
+
+- Abgehakte Aufgaben, dein Werte-Anker, Wenn-Dann-Pläne, dein persönlicher Notfallplan, Tages-Check-ins mit Auslöser-Tags, Drang-Einträge, Drang-Protokoll, Erfolgsliste („Was hat sich verbessert?“), Wochen-Checks, Rückfall-Checks und die Erinnerungszeit bleiben ausschließlich lokal in deinem Browser (`localStorage`).
+- Es gibt kein Backend, keine Anmeldung, keine Werbung und kein Tracking. Persönliche Eingaben werden nicht übertragen.
+- **Ausnahme Update-Hinweis:** Wird die App über GitHub gebaut (GitHub Pages oder Android-Release), fragt sie höchstens einmal täglich die öffentliche Release-Liste auf `api.github.com` ab, um auf eine neue Version hinzuweisen. Dabei werden keine persönlichen Daten gesendet. In der lokalen Entwicklung (`npm start`) ist diese Abfrage ausgeschaltet.
+- Entwürfe in den Feldern von Tages-Check und Wochen-Check werden automatisch lokal gesichert und nach dem erneuten Öffnen wiederhergestellt. Mit dem Speichern-Button landen sie im Verlauf.
+- Die Auswahl im Bereich **Aussehen** (Hell/Dunkel/System, Farbwelt, Schriftart, Lesegröße, Kontrast, Bewegung, ruhige Optik und Timer-Signal) bleibt ebenfalls lokal gespeichert. Das Timer-Signal (leiser Ton und Vibration) ist standardmäßig aus; bei „Ruhige Optik“ wird nicht vibriert.
+- Die **Sanfte Erinnerung** erzeugt nur eine Kalenderdatei (`.ics`) auf deinem Gerät. Die App sendet keine Benachrichtigungen und keine Daten.
+- **Sicherung:** Unter **Werkzeuge → Deine Daten** kannst du alle lokalen Daten als JSON-Datei herunterladen. **„Sicherung zusammenführen“** ergänzt fehlende Einträge, **„Sicherung ersetzen“** überschreibt alle lokalen Daten nach einer Rückfrage. Die Sicherung enthält sensible Angaben – bewahre sie sicher auf.
+- Die Daten hängen an diesem Browser und an der Adresse `http://127.0.0.1:4173`. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse hat eigene Daten. Auch die Android-App hat einen eigenen Speicher; nutze die Sicherung, um Daten zwischen Browser und App zu übertragen.
+- Die Android-App speichert lokal in ihrem App-Speicher. Android-Cloud-Backups sind für die App ausgeschaltet. Beim Deinstallieren oder Löschen der App-Daten gehen die Einträge verloren – exportiere vorher eine Sicherung.
+- Eine im Browser übernommene Plan-Version liegt ebenfalls nur lokal. **„Original wiederherstellen“** setzt sie auf `plan.md` zurück.
+- Wenn du den Plan in einer anderen Datei sichern willst, nutze **„Herunterladen“** oder **„In Datei speichern“** im Editor.
+
+## Auf GitHub veröffentlichen (Web-App und Android-APK)
+
+Die Workflows in `.github/workflows/` bauen die Web-App für GitHub Pages und die Android-APK für GitHub Releases. Beim Build werden die Version und das GitHub-Repository für den Update-Hinweis automatisch eingesetzt.
+
+### 1. Repository anlegen und Code hochladen
+
+Lege auf GitHub ein neues, leeres Repository an (ohne README und ohne Lizenz). Dann im Projektordner:
+
+```bash
+git init
+git add .
+git commit -m "AUSWEG 1.0.0"
+git branch -M main
+git remote add origin https://github.com/<DEIN-NAME>/<REPO>.git
+git push -u origin main
+```
+
+### 2. Web-App auf GitHub Pages
+
+1. Im Repository: **Settings → Pages → Build and deployment → Source: GitHub Actions** wählen.
+2. Der Workflow **„Web-App auf GitHub Pages“** läuft bei jedem Push auf `main` (oder manuell unter **Actions**).
+3. Die App ist danach unter `https://<DEIN-NAME>.github.io/<REPO>/` erreichbar. Der Update-Hinweis ist automatisch aktiv.
+
+### 3. Erste Android-App als GitHub-Release
+
+Der Workflow **„Android-Release“** baut bei einem Tag `v*` eine Release-APK und hängt sie an das GitHub-Release. Voraussetzung ist ein Push des Tags:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Danach unter **Releases** die Datei `ausweg-v1.0.0.apk` herunterladen. Der Workflow kann auch manuell gestartet werden (**Actions → Android-Release → Run workflow**); dann wird die APK nur als Workflow-Artefakt gespeichert, ohne Release.
+
+Die APK ist mit dem Projekt-Schlüssel `android/app/ausweg-release.keystore` signiert (Passwort `ausweg-release`, öffentlich im Repository). Das ist für direkt installierbare APKs gedacht, nicht für den Google Play Store. Der feste Schlüssel sorgt dafür, dass eine neue APK über die alte installiert werden kann und die lokalen Daten erhalten bleiben. Für eine Play-Store-Veröffentlichung solltest du einen eigenen, geheimen Schlüssel verwenden.
+
+### 4. Neue Version veröffentlichen
+
+1. Version in `package.json` erhöhen (z. B. `1.0.1`) und committen.
+2. Tag setzen und pushen:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionCode`/`versionName` aus dem Tag, baut die APK und legt das Release mit `RELEASE_NOTES.md` an. Der Update-Hinweis in der App zeigt die neue Version an: Im Browser lädt die Seite neu, in der Android-App öffnet der Hinweis die Release-Seite. Die Android-App installiert Updates nicht automatisch – lade die neue APK herunter und installiere sie über die bestehende App.
+
+## Android-App lokal bauen
+
+Voraussetzungen: Node.js 18+, Java 21 oder neuer und das Android-SDK (Platform 37, Build-Tools 37.0.0). Der Build in GitHub Actions nutzt Java 21 und installiert die SDK-Pakete selbst.
+
+```bash
+npm install
+npm run build:web
+npx cap sync android
+cd android
+./gradlew assembleRelease
+```
+
+Die APK liegt danach unter `android/app/build/outputs/apk/release/app-release.apk`. `npm run build:web` kopiert die Web-Dateien nach `dist/`, setzt Version und Update-Repository ein und legt `.nojekyll` für GitHub Pages an.
+
+Nützliche Umgebungsvariablen für `npm run build:web`:
+
+- `AUSWEG_UPDATE_REPO=NAME/REPO` – aktiviert den GitHub-Update-Hinweis
+- `AUSWEG_VERSION=1.0.1` – setzt App-Version und Cache-Namen
+
+## Dateien
+
+- `plan.md` – der vollständige Plan, alle Quellen und Hilfeangebote
+- `index.html`, `styles.css`, `app.js` – die Oberfläche
+- `server.mjs` – ein kleiner lokaler Server ohne Abhängigkeiten
+- `sw.js`, `manifest.webmanifest`, `icons/` – Offline-Betrieb und App-Installation
+- `fonts/` – lokal eingebundene Schriften (`Manrope`, `Instrument Serif`)
+- `vendor/` – lokal eingebundene Bibliotheken (`marked`, `DOMPurify`) mit Lizenzen
+- `scripts/build-web.mjs` – baut `dist/` für Pages und Capacitor
+- `scripts/set-android-version.mjs` – setzt Version und Versionscode der APK
+- `capacitor.config.json`, `android/` – Capacitor-Projekt für die Android-App
+- `.github/workflows/pages.yml` – Web-App auf GitHub Pages veröffentlichen
+- `.github/workflows/android-release.yml` – APK bauen und als Release veröffentlichen
+- `RELEASE_NOTES.md` – Texte für das erste Release
+- `LICENSE` – MIT-Lizenz
+
+## Hinweis
+
+Dieser Plan ist keine medizinische Beratung und ersetzt keine Therapie. Bei akuter Gefahr gilt der Notruf **112**. Die Telefonseelsorge ist unter **0800 111 0 111** und **0800 111 0 222** kostenlos, anonym und rund um die Uhr erreichbar.
