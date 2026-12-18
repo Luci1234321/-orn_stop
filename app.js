@@ -51,7 +51,7 @@ const WIN_TAGS = [
   { id: 'confidence', label: 'Selbstvertrauen' },
 ];
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const UPDATE_REPO = '';
 
 const IFTHEN_EXAMPLES = [
@@ -152,6 +152,8 @@ let pendingImportMode = 'merge';
 let updateBannerMode = 'reload';
 let updateBannerUrl = '';
 let updateBannerKey = '';
+let updateBannerApkUrl = '';
+let updateBannerBusy = false;
 
 /* --------------------------------------------------------------------------
    Helfer
@@ -3427,11 +3429,27 @@ function isNativePlatform() {
   }
 }
 
-function showUpdateBanner({ mode = 'reload', version = '', url = '', text = '' } = {}) {
+function getNativeUpdater() {
+  try {
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AuswegUpdater;
+    return plugin && typeof plugin.installApk === 'function' ? plugin : null;
+  } catch {
+    return null;
+  }
+}
+
+function updateBannerActionLabel() {
+  if (updateBannerMode !== 'release' || !isNativePlatform()) return 'Neu laden';
+  return getNativeUpdater() && updateBannerApkUrl ? 'Jetzt aktualisieren' : 'Release öffnen';
+}
+
+function showUpdateBanner({ mode = 'reload', version = '', url = '', apkUrl = '', text = '' } = {}) {
   const banner = $('#updateBanner');
   if (!banner) return;
   updateBannerMode = mode;
   updateBannerUrl = url;
+  updateBannerApkUrl = apkUrl;
+  updateBannerBusy = false;
   updateBannerKey = mode === 'release' ? `release:${version}` : 'sw';
   try {
     if (sessionStorage.getItem('ausweg.updateDismissed') === updateBannerKey) return;
@@ -3442,7 +3460,10 @@ function showUpdateBanner({ mode = 'reload', version = '', url = '', text = '' }
   const action = $('#updateBannerAction');
   const link = $('#updateBannerLink');
   if (textElement) textElement.textContent = text || (mode === 'release' ? `Neue Version verfügbar: v${version}.` : 'Eine neue Version ist bereit.');
-  if (action) action.textContent = mode === 'release' && isNativePlatform() ? 'Release öffnen' : 'Neu laden';
+  if (action) {
+    action.disabled = false;
+    action.textContent = updateBannerActionLabel();
+  }
   if (link) {
     if (mode === 'release' && url) {
       link.href = url;
@@ -3465,11 +3486,44 @@ function closeUpdateBanner() {
 }
 
 function initUpdateBanner() {
-  $('#updateBannerAction')?.addEventListener('click', () => {
-    if (updateBannerMode === 'release' && isNativePlatform() && updateBannerUrl) {
-      window.open(updateBannerUrl, '_blank', 'noopener');
-    } else {
+  $('#updateBannerAction')?.addEventListener('click', async () => {
+    if (updateBannerMode !== 'release' || !isNativePlatform()) {
       window.location.reload();
+      return;
+    }
+    const updater = getNativeUpdater();
+    const action = $('#updateBannerAction');
+    const textElement = $('#updateBannerText');
+    if (!updater || !updateBannerApkUrl) {
+      if (updateBannerUrl) window.open(updateBannerUrl, '_blank', 'noopener');
+      return;
+    }
+    if (updateBannerBusy) return;
+    updateBannerBusy = true;
+    if (action) {
+      action.disabled = true;
+      action.textContent = 'Wird geladen …';
+    }
+    if (textElement) textElement.textContent = 'Update wird heruntergeladen. Bitte warte einen Moment …';
+    try {
+      const result = await updater.installApk({ url: updateBannerApkUrl });
+      const status = result && result.status;
+      if (status === 'installer') {
+        if (textElement) textElement.textContent = 'Installationsdialog geöffnet. Tippe dort auf „Installieren“. Deine Daten bleiben erhalten.';
+      } else if (status === 'permission') {
+        if (textElement) textElement.textContent = 'Erlaube AUSWEG in den Android-Einstellungen die Installation unbekannter Apps. Tippe danach erneut auf „Jetzt aktualisieren“.';
+      } else {
+        if (textElement) textElement.textContent = 'Update konnte nicht gestartet werden. Öffne die Release-Seite.';
+      }
+    } catch (error) {
+      const detail = error && typeof error.message === 'string' && error.message ? `: ${error.message}` : '';
+      if (textElement) textElement.textContent = `Update konnte nicht geladen werden${detail} Öffne die Release-Seite.`;
+    } finally {
+      updateBannerBusy = false;
+      if (action) {
+        action.disabled = false;
+        action.textContent = updateBannerActionLabel();
+      }
     }
   });
   $('#updateBannerClose')?.addEventListener('click', closeUpdateBanner);
@@ -3497,10 +3551,15 @@ async function checkForGitHubRelease() {
     const tag = String(release.tag_name || '').replace(/^v/i, '');
     if (!tag) return;
     if (compareVersions(tag, APP_VERSION) > 0) {
+      const assets = Array.isArray(release.assets) ? release.assets : [];
+      const apkAsset =
+        assets.find((asset) => asset && asset.name === `ausweg-v${tag}.apk` && typeof asset.browser_download_url === 'string') ||
+        assets.find((asset) => asset && typeof asset.name === 'string' && /\.apk$/i.test(asset.name) && typeof asset.browser_download_url === 'string');
       showUpdateBanner({
         mode: 'release',
         version: tag,
         url: release.html_url || `https://github.com/${UPDATE_REPO}/releases/latest`,
+        apkUrl: apkAsset ? apkAsset.browser_download_url : '',
         text: `Neue Version verfügbar: v${tag}.`,
       });
     }

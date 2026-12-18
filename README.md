@@ -38,7 +38,7 @@ Aufgaben mit `- [ ]` werden in der Oberfläche zu abhakbaren Checkboxen. Neue Au
 
 - Abgehakte Aufgaben, dein Werte-Anker, Wenn-Dann-Pläne, dein persönlicher Notfallplan, Tages-Check-ins mit Auslöser-Tags, Drang-Einträge, Drang-Protokoll, Erfolgsliste („Was hat sich verbessert?“), Wochen-Checks, Rückfall-Checks und die Erinnerungszeit bleiben ausschließlich lokal in deinem Browser (`localStorage`).
 - Es gibt kein Backend, keine Anmeldung, keine Werbung und kein Tracking. Persönliche Eingaben werden nicht übertragen.
-- **Ausnahme Update-Hinweis:** Wird die App über GitHub gebaut (GitHub Pages oder Android-Release), fragt sie höchstens einmal täglich die öffentliche Release-Liste auf `api.github.com` ab, um auf eine neue Version hinzuweisen. Dabei werden keine persönlichen Daten gesendet. In der lokalen Entwicklung (`npm start`) ist diese Abfrage ausgeschaltet.
+- **Ausnahme Update-Hinweis:** Wird die App über GitHub gebaut (GitHub Pages oder Android-Release), fragt sie höchstens einmal täglich die öffentliche Release-Liste auf `api.github.com` ab, um auf eine neue Version hinzuweisen. Dabei werden keine persönlichen Daten gesendet. In der lokalen Entwicklung (`npm start`) ist diese Abfrage ausgeschaltet. Tippst du in der Android-App auf **„Jetzt aktualisieren“**, lädt die App die neue APK direkt von `github.com` herunter und öffnet den Android-Installationsdialog. Dafür braucht AUSWEG einmalig die Android-Freigabe **„Unbekannte Apps installieren“**; die App öffnet dafür die passende Android-Einstellung.
 - Entwürfe in den Feldern von Tages-Check und Wochen-Check werden automatisch lokal gesichert und nach dem erneuten Öffnen wiederhergestellt. Mit dem Speichern-Button landen sie im Verlauf.
 - Die Auswahl im Bereich **Aussehen** (Hell/Dunkel/System, Farbwelt, Schriftart, Lesegröße, Kontrast, Bewegung, ruhige Optik und Timer-Signal) bleibt ebenfalls lokal gespeichert. Das Timer-Signal (leiser Ton und Vibration) ist standardmäßig aus; bei „Ruhige Optik“ wird nicht vibriert.
 - Die **Sanfte Erinnerung** erzeugt nur eine Kalenderdatei (`.ics`) auf deinem Gerät. Die App sendet keine Benachrichtigungen und keine Daten.
@@ -94,7 +94,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionCode`/`versionName` aus dem Tag, baut die APK und legt das Release mit `RELEASE_NOTES.md` an. Der Update-Hinweis in der App zeigt die neue Version an: Im Browser lädt die Seite neu, in der Android-App öffnet der Hinweis die Release-Seite. Die Android-App installiert Updates nicht automatisch – lade die neue APK herunter und installiere sie über die bestehende App.
+Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionCode`/`versionName` aus dem Tag, baut die APK und legt das Release mit `RELEASE_NOTES.md` an. Der Update-Hinweis in der App zeigt die neue Version an: Im Browser lädt die Seite neu. In der Android-App lädt **„Jetzt aktualisieren“** die neue APK herunter und öffnet den Android-Installationsdialog. Beim ersten Mal musst du Android erlauben, Apps aus AUSWEG zu installieren; danach genügt das Bestätigen im Android-Dialog. Die lokalen Daten bleiben bei einer Aktualisierung erhalten.
 
 ## Android-App lokal bauen
 
