@@ -6,4 +6,6 @@
     <string name="custom_url_scheme">de.ausweg.app</string>
     <string name="shortcut_urge_short">Drang jetzt</string>
     <string name="shortcut_urge_long">Drang-Timer starten</string>
+    <string name="tiktok_service_label">AUSWEG · TikTok-Schutz</string>
+    <string name="tiktok_service_description">Zeigt beim Öffnen von TikTok zuerst 20 Sekunden „Durchatmen“. Danach entscheidest du, ob TikTok geöffnet oder geschlossen wird. AUSWEG liest keine Bildschirminhalte und speichert keine Nutzungsdaten.</string>
 </resources>

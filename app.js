@@ -52,7 +52,7 @@ const WIN_TAGS = [
   { id: 'confidence', label: 'Selbstvertrauen' },
 ];
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const UPDATE_REPO = '';
 
 const IFTHEN_EXAMPLES = [
@@ -3537,6 +3537,113 @@ async function initAppLock() {
 }
 
 /* --------------------------------------------------------------------------
+   TikTok-Schutz (Android-Bedienungshilfe)
+   -------------------------------------------------------------------------- */
+
+const TIKTOK_GUARD_ACTIVE_NOTE = 'Der TikTok-Schutz ist aktiv. Sobald du TikTok öffnest, zeigt AUSWEG zuerst 20 Sekunden „Durchatmen“. Danach wählst du „TikTok öffnen“ oder „Schließen“. AUSWEG liest keine Bildschirminhalte.';
+const TIKTOK_GUARD_OFF_NOTE = 'Der TikTok-Schutz ist ausgeschaltet. Schalte ihn ein, damit AUSWEG vor TikTok 20 Sekunden „Durchatmen“ zeigt.';
+const TIKTOK_GUARD_MISSING_NOTE = 'Der Schalter ist an, aber die Android-Bedienungshilfe ist noch nicht aktiv. Öffne die Android-Einstellungen und schalte „AUSWEG · TikTok-Schutz“ ein. Auf Android 13 oder neuer musst du die Bedienungshilfe zuerst in den App-Infos über das Drei-Punkte-Menü „Eingeschränkte Einstellung zulassen“ freigeben.';
+
+function getNativeTikTokPlugin() {
+  try {
+    const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AuswegTikTok;
+    return plugin && typeof plugin.getStatus === 'function' ? plugin : null;
+  } catch {
+    return null;
+  }
+}
+
+function tiktokGuardNote(status) {
+  if (!status.enabled) return TIKTOK_GUARD_OFF_NOTE;
+  if (!status.accessibilityEnabled) return TIKTOK_GUARD_MISSING_NOTE;
+  return TIKTOK_GUARD_ACTIVE_NOTE;
+}
+
+async function initTikTokGuard() {
+  const toggle = $('#tiktokGuardToggle');
+  const badge = $('#tiktokGuardBadge');
+  const note = $('#tiktokGuardNote');
+  const actions = $('#tiktokGuardActions');
+  if (!toggle) return;
+
+  const plugin = getNativeTikTokPlugin();
+  const nativeSupported = isNativePlatform() && Boolean(plugin);
+  if (!nativeSupported) {
+    toggle.disabled = true;
+    toggle.checked = false;
+    if (badge) badge.textContent = 'Nur Android-App';
+    if (note) note.textContent = 'Nur in der Android-App verfügbar. Im Browser kann AUSWEG keine anderen Apps überlagern.';
+    if (actions) actions.hidden = true;
+    return;
+  }
+
+  toggle.disabled = true;
+  let currentStatus = { enabled: false, accessibilityEnabled: false };
+
+  const render = (status) => {
+    currentStatus = {
+      enabled: Boolean(status && status.enabled),
+      accessibilityEnabled: Boolean(status && status.accessibilityEnabled),
+    };
+    toggle.checked = currentStatus.enabled;
+    toggle.disabled = false;
+    if (badge) {
+      badge.textContent = currentStatus.enabled
+        ? (currentStatus.accessibilityEnabled ? 'Aktiv' : 'Bedienungshilfe fehlt')
+        : 'Aus';
+    }
+    if (note) note.textContent = tiktokGuardNote(currentStatus);
+    if (actions) actions.hidden = !(currentStatus.enabled && !currentStatus.accessibilityEnabled);
+  };
+
+  const refresh = async () => {
+    try {
+      const status = await plugin.getStatus();
+      render(status);
+    } catch {
+      if (note) note.textContent = 'Status konnte nicht gelesen werden. Bitte versuche es erneut.';
+    }
+  };
+
+  const openSystemSettings = async () => {
+    if (typeof plugin.openAccessibilitySettings !== 'function') return;
+    try {
+      await plugin.openAccessibilitySettings();
+    } catch {
+      /* Android-Einstellungen konnten nicht geöffnet werden. */
+    }
+  };
+
+  $('#tiktokGuardSettingsBtn')?.addEventListener('click', openSystemSettings);
+
+  toggle.addEventListener('change', async () => {
+    const want = Boolean(toggle.checked);
+    toggle.disabled = true;
+    try {
+      const status = await plugin.setEnabled({ enabled: want });
+      render(status);
+      if (want && currentStatus.enabled && !currentStatus.accessibilityEnabled) {
+        showToast('TikTok-Schutz eingeschaltet. Bitte erlaube die Bedienungshilfe.');
+        await openSystemSettings();
+      } else {
+        showToast(want ? 'TikTok-Schutz eingeschaltet.' : 'TikTok-Schutz ausgeschaltet.');
+      }
+    } catch {
+      toggle.checked = currentStatus.enabled;
+      toggle.disabled = false;
+      if (note) note.textContent = 'Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.';
+      showToast('Einstellung konnte nicht gespeichert werden.');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+
+  await refresh();
+}
+
+/* --------------------------------------------------------------------------
    Android-Schnellzugriff „Drang jetzt“
    -------------------------------------------------------------------------- */
 
@@ -4310,6 +4417,7 @@ async function init() {
   initGlobalEvents();
   initAppearance();
   initAppLock();
+  initTikTokGuard();
   initNavigation();
   initProfile();
   initIfThen();

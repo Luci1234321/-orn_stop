@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AuswegUpdaterPlugin.class);
         registerPlugin(AuswegShortcutsPlugin.class);
         registerPlugin(AuswegLockPlugin.class);
+        registerPlugin(AuswegTikTokPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

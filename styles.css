@@ -5856,6 +5856,15 @@ body.menu-open {
   font-size: 11px;
 }
 
+/* TikTok-Schutz */
+.tiktok-guard-actions {
+  margin: 0 0 10px;
+}
+
+.tiktok-guard-actions[hidden] {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .topbar {
     height: 64px;
@@ -6033,6 +6042,11 @@ body.menu-open {
   }
 
   .data-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tiktok-guard-actions .btn {
     width: 100%;
     justify-content: center;
   }

@@ -34,13 +34,14 @@ Die Überschriften auf Ebene 2 steuern die Bereiche:
 
 Aufgaben mit `- [ ]` werden in der Oberfläche zu abhakbaren Checkboxen. Neue Aufgaben und Absätze erscheinen automatisch. Weitere `##`-Überschriften werden zusätzlich im Überblick angezeigt.
 
-## Was die App kann (Version 1.2.0)
+## Was die App kann (Version 1.3.0)
 
 - **Was hilft mir?** wertet die letzten 30 Tage aus: Auslöser-Tags, was geholfen hat, Wochentage und Tageszeiten im Vergleich zum Durchschnitt. Das ist nur eine Beobachtung, keine Diagnose.
 - **Lokale Erinnerungen** für Tages-Check und Drang-Übung mit wählbarer Uhrzeit. In der Android-App erscheinen sie als lokale Benachrichtigung; im Browser nur, solange AUSWEG geöffnet ist.
 - **Schnellzugriff „Drang jetzt“** (nur Android-App): Hältst du das App-Symbol auf dem Startbildschirm gedrückt, startet „Drang jetzt“ die Sofort-Hilfe und den 90-Sekunden-Timer.
 - **Wochen-Check** wird beim Öffnen aus den Tages-Checks der letzten sieben Tage vorbefüllt. Du kannst den Text prüfen und frei ändern; leerst du die Felder, bleiben sie leer.
 - **App-Sperre** (nur Android-App): Fingerabdruck oder Geräte-PIN beim Start und nach 15 Sekunden im Hintergrund. Die Sperre schützt den Zugang, verschlüsselt aber nicht deine Einträge.
+- **TikTok-Schutz** (nur Android-App): Sobald TikTok geöffnet wird, erscheint ein Overlay „Durchatmen“ mit 20-Sekunden-Countdown. Danach wählst du „TikTok öffnen“ oder „Schließen“ (zurück zum Startbildschirm). Der Schutz wird in der App unter Aussehen (bei App-Sperre und Deine Daten) ein- und ausgeschaltet und braucht die Android-Bedienungshilfe „AUSWEG · TikTok-Schutz“. AUSWEG liest keine Bildschirminhalte und speichert keine Nutzungsdaten. Auf Android 13 oder neuer muss die Bedienungshilfe für die per APK installierte App einmal über die App-Infos freigegeben werden („Eingeschränkte Einstellung zulassen“).
 - **In-App-Update** (Android-App): Die App lädt eine neue APK auf Wunsch herunter und öffnet den Android-Installationsdialog.
 
 ## Was wo gespeichert wird
@@ -52,6 +53,7 @@ Aufgaben mit `- [ ]` werden in der Oberfläche zu abhakbaren Checkboxen. Neue Au
 - Die Auswahl im Bereich **Aussehen** (Hell/Dunkel/System, Farbwelt, Schriftart, Lesegröße, Kontrast, Bewegung, ruhige Optik und Timer-Signal) bleibt ebenfalls lokal gespeichert. Das Timer-Signal (leiser Ton und Vibration) ist standardmäßig aus; bei „Ruhige Optik“ wird nicht vibriert.
 - Die **Sanfte Erinnerung** erzeugt eine Kalenderdatei (`.ics`) auf deinem Gerät. Die **lokalen Erinnerungen** werden nur auf dem Gerät geplant: In der Android-App als lokale Benachrichtigung (dafür fragt Android einmalig nach der Benachrichtigungs-Erlaubnis), im Browser nur bei geöffneter Seite und mit Browser-Erlaubnis. Es gibt keinen Server, der Nachrichten sendet.
 - Die **App-Sperre** (Fingerabdruck oder Geräte-PIN) ist nur in der Android-App verfügbar und wird nicht in Sicherungen übertragen. Sie schützt den Zugang zur App, verschlüsselt aber nicht die lokal gespeicherten Einträge.
+- Der **TikTok-Schutz** ist nur in der Android-App verfügbar. Die Einstellung (an/aus) liegt nur im App-Speicher von Android und wird nicht in Sicherungen übertragen. Die Bedienungshilfe bekommt nur Ereignisse zum Wechsel des Vordergrundfensters, liest keine Bildschirminhalte und speichert keine Nutzungsdaten. Du kannst die Bedienungshilfe jederzeit in den Android-Einstellungen ausschalten.
 - Der **Schnellzugriff „Drang jetzt“** ist eine statische Verknüpfung der Android-App und sendet keine Daten.
 - **Sicherung:** Unter **Werkzeuge → Deine Daten** kannst du alle lokalen Daten als JSON-Datei herunterladen. **„Sicherung zusammenführen“** ergänzt fehlende Einträge, **„Sicherung ersetzen“** überschreibt alle lokalen Daten nach einer Rückfrage. Die Sicherung enthält sensible Angaben – bewahre sie sicher auf.
 - Die Daten hängen an diesem Browser und an der Adresse `http://127.0.0.1:4173`. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse hat eigene Daten. Auch die Android-App hat einen eigenen Speicher; nutze die Sicherung, um Daten zwischen Browser und App zu übertragen.
@@ -101,8 +103,8 @@ Die APK ist mit dem Projekt-Schlüssel `android/app/ausweg-release.keystore` sig
 2. Tag setzen und pushen:
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
 Der Web-Workflow aktualisiert GitHub Pages. Der Android-Workflow setzt `versionCode`/`versionName` aus dem Tag, baut die APK und legt das Release mit `RELEASE_NOTES.md` an. Der Update-Hinweis in der App zeigt die neue Version an: Im Browser lädt die Seite neu. In der Android-App lädt **„Jetzt aktualisieren“** die neue APK herunter und öffnet den Android-Installationsdialog. Beim ersten Mal musst du Android erlauben, Apps aus AUSWEG zu installieren; danach genügt das Bestätigen im Android-Dialog. Die lokalen Daten bleiben bei einer Aktualisierung erhalten.
